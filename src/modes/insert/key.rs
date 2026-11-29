@@ -97,14 +97,18 @@ impl InsertKeyInput {
 
                 Some(common::remove_offsets(view, offsets))
             }
-            Cmd::SaveDoc => {
+            Cmd::SaveDoc | Cmd::SaveDocAs => {
                 self.whitespace = false;
 
                 let mut cmds = vec![
                     FCmd::Action(ActionCmd::EndCommit { doc }),
                     FCmd::Action(ActionCmd::StartCommit { doc }),
                 ];
-                cmds.extend(common::save_doc(s, doc));
+                cmds.extend(if matches!(cmd, Cmd::SaveDocAs) {
+                    common::save_doc_as(s, doc)
+                } else {
+                    common::save_doc(s, doc)
+                });
 
                 Some(cmds)
             }

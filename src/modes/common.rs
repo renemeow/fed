@@ -600,6 +600,16 @@ pub fn split_window(s: &State, doc: DocId, direction: RectSplit) -> Option<Vec<F
 pub fn save_doc(s: &State, doc: DocId) -> Vec<FCmd> {
     let dse = s.doc_store.get(&doc).unwrap();
 
+    if let Some(path) = &dse.doc.path {
+        return vec![FCmd::Action(ActionCmd::Save { doc, path: path.clone(), completion: None })];
+    }
+
+    save_doc_as(s, doc)
+}
+
+pub fn save_doc_as(s: &State, doc: DocId) -> Vec<FCmd> {
+    let dse = s.doc_store.get(&doc).unwrap();
+
     let path = dse.doc.path.as_ref().map_or_else(
         || {
             format!(

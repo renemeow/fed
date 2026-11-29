@@ -71,12 +71,13 @@ pub enum ActionCmd {
     Saved {
         doc: DocId,
     },
-    DiscardChanges {
+    Reload {
         doc: DocId,
     },
-    DiscardCompletion {
+    ReloadCompletion {
         doc: DocId,
         res: Result<String, String>,
+        request: u64,
         rev: u64,
     },
 

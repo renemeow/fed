@@ -149,9 +149,14 @@ pub fn keymap() -> Keymap<Cmd> {
         "Save the document",
     );
     keymap.bind(
-        &[KeyChord::new(KeyCode::Char('x'), KeyModifiers::CONTROL)],
-        Cmd::DiscardChanges,
-        "Discard unsaved changes",
+        &[KeyChord::new(KeyCode::Char('s'), KeyModifiers::CONTROL | KeyModifiers::SHIFT)],
+        Cmd::SaveDocAs,
+        "Save the document as",
+    );
+    keymap.bind(
+        &[KeyChord::new(KeyCode::Char('r'), KeyModifiers::CONTROL)],
+        Cmd::Reload,
+        "Reload the document from disk",
     );
     keymap.bind(
         &[KeyChord::new(KeyCode::Char('f'), KeyModifiers::CONTROL)],

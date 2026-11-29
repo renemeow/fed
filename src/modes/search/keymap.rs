@@ -87,6 +87,11 @@ pub fn keymap() -> Keymap<Cmd> {
         "Save the document",
     );
     keymap.bind(
+        &[KeyChord::new(KeyCode::Char('s'), KeyModifiers::CONTROL | KeyModifiers::SHIFT)],
+        Cmd::SaveDocAs,
+        "Save the document as",
+    );
+    keymap.bind(
         &[KeyChord::new(KeyCode::Char('f'), KeyModifiers::CONTROL)],
         Cmd::FindFile,
         "Open the file selector",

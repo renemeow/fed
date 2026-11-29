@@ -11,6 +11,7 @@ pub enum Cmd {
     Delete,
     DeleteMotion(Motion),
     SaveDoc,
+    SaveDocAs,
     FindFile,
     SelectDoc,
     SelectTheme,

@@ -139,12 +139,13 @@ impl NormalKeyInput {
                 Some(vec![FCmd::DocView(DocViewCmd::NewDoc { window: s.workspace.active_window? })])
             }
             Cmd::SaveDoc => Some(common::save_doc(s, doc)),
-            Cmd::DiscardChanges => {
-                if dse.read_only || !dse.doc.modified {
+            Cmd::SaveDocAs => Some(common::save_doc_as(s, doc)),
+            Cmd::Reload => {
+                if dse.read_only {
                     return None;
                 }
 
-                Some(Self::discard_changes(s, doc))
+                Some(Self::reload(s, doc))
             }
             Cmd::FindFile => Some(common::find_file(s)),
             Cmd::SelectDoc => Some(common::select_doc(s)),
@@ -408,9 +409,14 @@ impl NormalKeyInput {
         Some(cmds)
     }
 
-    fn discard_changes(s: &State, doc: DocId) -> Vec<FCmd> {
+    fn reload(s: &State, doc: DocId) -> Vec<FCmd> {
         let dse = s.doc_store.get(&doc).unwrap();
+        if !dse.doc.modified {
+            return vec![FCmd::Action(ActionCmd::Reload { doc })];
+        }
+
         let rev = dse.doc.rev;
+        let path = dse.doc.path.clone();
 
         let pcallback = Box::new(move |s: &mut State, res: Option<String>| {
             let Some(res) = res else { return };
@@ -420,15 +426,15 @@ impl NormalKeyInput {
 
             let Some(dse) = s.doc_store.get(&doc) else { return };
 
-            if dse.read_only || !dse.doc.modified || dse.doc.rev != rev {
+            if dse.read_only || dse.doc.rev != rev || dse.doc.path != path {
                 return;
             }
 
-            ActionProtocol::discard_changes(s, doc);
+            ActionProtocol::reload(s, doc);
         });
 
         vec![FCmd::Mp(MpCmd::Prompt {
-            prompt: format!("Discard unsaved changes? (y/N): "),
+            prompt: "Discard unsaved changes? (y/N): ".to_string(),
             initial_text: None,
             history: None,
             pcallback,

@@ -77,6 +77,13 @@ impl SearchKeyInput {
 
                 Some(common::save_doc(s, doc))
             }
+            Cmd::SaveDocAs => {
+                if dse.read_only || dse.mode.singleton() {
+                    return None;
+                }
+
+                Some(common::save_doc_as(s, doc))
+            }
             Cmd::FindFile => Some(common::find_file(s)),
             Cmd::SelectDoc => Some(common::select_doc(s)),
             Cmd::SelectTheme => Some(common::select_theme()),

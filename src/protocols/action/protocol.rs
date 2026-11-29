@@ -68,9 +68,9 @@ impl ActionProtocol {
                 Self::save_completion(s, doc, path, res, request, rev);
             }
             ActionCmd::Saved { doc } => Self::saved(s, doc),
-            ActionCmd::DiscardChanges { doc } => Self::discard_changes(s, doc),
-            ActionCmd::DiscardCompletion { doc, res, rev } => {
-                Self::discard_changes_completion(s, doc, res, rev);
+            ActionCmd::Reload { doc } => Self::reload(s, doc),
+            ActionCmd::ReloadCompletion { doc, res, request, rev } => {
+                Self::reload_completion(s, doc, res, request, rev);
             }
 
             ActionCmd::Insert { view, text } => Self::insert(s, view, text),
@@ -417,17 +417,17 @@ impl ActionProtocol {
         }
     }
 
-    pub fn discard_changes(s: &mut State, doc: DocId) {
-        let dse = s.doc_store.get(&doc).unwrap();
-        assert!(!dse.read_only);
-
-        if !dse.doc.modified {
+    pub fn reload(s: &mut State, doc: DocId) {
+        let Some(dse) = s.doc_store.get_mut(&doc) else { return };
+        if dse.read_only || dse.mode.singleton() {
             return;
         }
 
         let rev = dse.doc.rev;
+        dse.doc.io_request += 1;
+        let request = dse.doc.io_request;
         let Some(path) = dse.doc.path.clone() else {
-            Self::discard_changes_completion(s, doc, Ok(String::new()), rev);
+            Self::reload_completion(s, doc, Ok(String::new()), request, rev);
             return;
         };
 
@@ -437,18 +437,27 @@ impl ActionProtocol {
             path,
             Box::new(move |res| {
                 Box::pin(async move {
-                    let _ = tx.send(FCmd::Action(ActionCmd::DiscardCompletion { doc, res, rev }));
+                    let _ = tx.send(FCmd::Action(ActionCmd::ReloadCompletion {
+                        doc,
+                        res,
+                        request,
+                        rev,
+                    }));
                 })
             }),
         );
     }
 
-    fn discard_changes_completion(
-        s: &mut State, doc: DocId, result: Result<String, String>, rev: u64,
+    fn reload_completion(
+        s: &mut State, doc: DocId, result: Result<String, String>, request: u64, rev: u64,
     ) {
         let Some(dse) = s.doc_store.get_mut(&doc) else { return };
 
-        if dse.read_only || !dse.doc.modified || dse.doc.rev != rev {
+        if dse.read_only
+            || dse.mode.singleton()
+            || dse.doc.rev != rev
+            || dse.doc.io_request != request
+        {
             return;
         }
 
@@ -457,7 +466,7 @@ impl ActionProtocol {
             Err(err) => {
                 util::mp::message(
                     s,
-                    format!("Error discarding changes: {err}"),
+                    format!("Error reloading file: {err}"),
                     Duration::from_secs(3),
                 );
 
@@ -484,6 +493,8 @@ impl ActionProtocol {
         for view in views {
             Self::move_cursor_to_pos(s, view, Pos::default(), true);
         }
+
+        util::mp::message(s, "Document reloaded".to_string(), Duration::from_secs(3));
     }
 
     pub fn insert(s: &mut State, view: ViewId, text: String) {

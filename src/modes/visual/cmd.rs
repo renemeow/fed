@@ -25,6 +25,7 @@ pub enum Cmd {
     EnterGrepMode,
     EnterGrepModeInDir,
     SaveDoc,
+    SaveDocAs,
     FindFile,
     SelectDoc,
     SelectTheme,

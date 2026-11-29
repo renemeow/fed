@@ -15,6 +15,7 @@ pub enum Cmd {
     Replace,
     ReplaceAll,
     SaveDoc,
+    SaveDocAs,
     FindFile,
     SelectDoc,
     SelectTheme,

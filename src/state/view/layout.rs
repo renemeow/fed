@@ -56,8 +56,8 @@ impl Layout {
             return 0;
         }
 
-        // Line number width plus two for padding.
-        doc_lines.checked_ilog10().unwrap_or(0) as usize + 1 + 2
+        // Minimum 3 digits wide plus two for padding.
+        (doc_lines.checked_ilog10().unwrap_or(0) as usize + 1).max(3) + 2
     }
 }
 

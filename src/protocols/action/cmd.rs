@@ -22,6 +22,10 @@ pub enum ActionCmd {
         pos: Pos,
         move_anchor: bool,
     },
+    CreateCursors {
+        view: ViewId,
+        motion: Motion,
+    },
     CreateCursorAtPos {
         view: ViewId,
         pos: Pos,
@@ -79,6 +83,10 @@ pub enum ActionCmd {
     Insert {
         view: ViewId,
         text: String,
+    },
+    InsertNewline {
+        view: ViewId,
+        above: bool,
     },
     InsertTab {
         view: ViewId,

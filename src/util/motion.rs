@@ -23,6 +23,8 @@ pub fn apply(cursor: &mut Cursor, motion: Motion, vse: &ViewStoreEntry, dse: &Do
     match motion {
         Motion::Up => up(cursor, vse, dse),
         Motion::Down => down(cursor, vse, dse),
+        Motion::PageUp => page(cursor, vse, dse, false),
+        Motion::PageDown => page(cursor, vse, dse, true),
         Motion::Left => left(cursor, vse, dse),
         Motion::Right => right(cursor, vse, dse),
         Motion::BeginningOfLine => beginning_of_line(cursor, vse, dse),
@@ -76,6 +78,29 @@ fn down(cursor: &mut Cursor, vse: &ViewStoreEntry, dse: &DocStoreEntry) {
         .rev()
         .find(|vo| vo.visual_x <= cursor.pref_x)
         // FIXME: is this ever none?
+        .unwrap_or_else(|| vom.first().unwrap());
+
+    cursor.offset = vo.byte_start;
+}
+
+fn page(cursor: &mut Cursor, vse: &ViewStoreEntry, dse: &DocStoreEntry, forward: bool) {
+    let height = vse.layout(dse.doc.data.line_count()).content.height;
+    let y = dse.doc.data.line_idx_at_offset(cursor.offset);
+
+    let target = if forward {
+        (y + height).min(dse.doc.data.line_count().saturating_sub(1))
+    } else {
+        y.saturating_sub(height)
+    };
+    if target == y {
+        return;
+    }
+
+    let (vom, _) = util::layout::vom(target, vse, dse);
+    let vo = vom
+        .iter()
+        .rev()
+        .find(|vo| vo.visual_x <= cursor.pref_x)
         .unwrap_or_else(|| vom.first().unwrap());
 
     cursor.offset = vo.byte_start;

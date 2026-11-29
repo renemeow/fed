@@ -21,10 +21,9 @@ impl ModeLineWidget {
     pub fn render(&self, s: &State, vse: &ViewStoreEntry, dse: &DocStoreEntry) -> (String, Face) {
         match self {
             Self::DocMode { face } => {
-                let mut mode_face = if dse.mode == DocStoreTypes::Mode::Grep {
-                    s.theme.search_match
-                } else {
-                    s.theme.selection
+                let mut mode_face = match dse.mode {
+                    DocStoreTypes::Mode::Grep => s.theme.search_match,
+                    _ => s.theme.mode_line,
                 };
                 mode_face.merge(*face);
 
@@ -34,7 +33,10 @@ impl ModeLineWidget {
                 let mut mode_face = match vse.mode() {
                     ViewStoreTypes::Mode::Search => s.theme.search_match,
                     ViewStoreTypes::Mode::Insert => s.theme.active_cursor,
-                    _ => s.theme.selection,
+                    ViewStoreTypes::Mode::Visual | ViewStoreTypes::Mode::VisualLine => {
+                        s.theme.selection
+                    }
+                    _ => s.theme.mode_line,
                 };
                 mode_face.merge(*face);
 

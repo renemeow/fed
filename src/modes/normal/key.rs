@@ -50,6 +50,9 @@ impl NormalKeyInput {
             Cmd::Move(motion) => {
                 Some(vec![FCmd::Action(ActionCmd::MoveCursors { view, motion, move_anchor: true })])
             }
+            Cmd::CreateCursors(motion) => {
+                Some(vec![FCmd::Action(ActionCmd::CreateCursors { view, motion })])
+            }
             Cmd::Yank(motion) => common::yank(s, view, motion),
             Cmd::Delete(_) | Cmd::Change(_) => {
                 if dse.read_only {
@@ -329,7 +332,7 @@ impl NormalKeyInput {
                     motion: Motion::EndOfLine,
                     move_anchor: true,
                 }));
-                cmds.push(FCmd::Action(ActionCmd::Insert { view, text: "\n".to_string() }));
+                cmds.push(FCmd::Action(ActionCmd::InsertNewline { view, above: false }));
             }
             Cmd::InsertLineAbove => {
                 cmds.push(FCmd::Action(ActionCmd::MoveCursors {
@@ -337,7 +340,7 @@ impl NormalKeyInput {
                     motion: Motion::BeginningOfLine,
                     move_anchor: true,
                 }));
-                cmds.push(FCmd::Action(ActionCmd::Insert { view, text: "\n".to_string() }));
+                cmds.push(FCmd::Action(ActionCmd::InsertNewline { view, above: true }));
                 cmds.push(FCmd::Action(ActionCmd::MoveCursors {
                     view,
                     motion: Motion::Left,

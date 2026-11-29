@@ -4,11 +4,13 @@ use crossterm::event::KeyModifiers;
 use crate::types::KeyChord;
 use crate::types::Motion;
 
-pub const MOTIONS: [(KeyChord, Motion); 17] = [
+pub const MOTIONS: [(KeyChord, Motion); 19] = [
     (KeyChord::new(KeyCode::Char('h'), KeyModifiers::empty()), Motion::Left),
     (KeyChord::new(KeyCode::Char('j'), KeyModifiers::empty()), Motion::Down),
     (KeyChord::new(KeyCode::Char('k'), KeyModifiers::empty()), Motion::Up),
     (KeyChord::new(KeyCode::Char('l'), KeyModifiers::empty()), Motion::Right),
+    (KeyChord::new(KeyCode::PageUp, KeyModifiers::empty()), Motion::PageUp),
+    (KeyChord::new(KeyCode::PageDown, KeyModifiers::empty()), Motion::PageDown),
     (KeyChord::new(KeyCode::Char('w'), KeyModifiers::empty()), Motion::NextWord),
     (KeyChord::new(KeyCode::Char('W'), KeyModifiers::SHIFT), Motion::NextWordEnd),
     (KeyChord::new(KeyCode::Char('b'), KeyModifiers::empty()), Motion::PrevWord),

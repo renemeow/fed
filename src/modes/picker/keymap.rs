@@ -53,6 +53,16 @@ pub fn keymap() -> Keymap<Cmd> {
         "Move the selection down",
     );
     keymap.bind(
+        &[KeyChord::new(KeyCode::PageUp, KeyModifiers::empty())],
+        Cmd::ChangeSelection(Motion::PageUp),
+        "Move the cursor with the motion",
+    );
+    keymap.bind(
+        &[KeyChord::new(KeyCode::PageDown, KeyModifiers::empty())],
+        Cmd::ChangeSelection(Motion::PageDown),
+        "Move the cursor with the motion",
+    );
+    keymap.bind(
         &[KeyChord::new(KeyCode::Char('k'), KeyModifiers::CONTROL)],
         Cmd::ChangeSelection(Motion::Up),
         "Move the selection up",

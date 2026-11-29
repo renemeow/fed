@@ -4,6 +4,7 @@ use crate::types::RectSplit;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cmd {
     Move(Motion),
+    CreateCursors(Motion),
     Yank(Motion),
     YankLine,
     ScrollView(Motion),

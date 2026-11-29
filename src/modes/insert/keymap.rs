@@ -31,6 +31,17 @@ pub fn keymap() -> Keymap<Cmd> {
     );
 
     keymap.bind(
+        &[KeyChord::new(KeyCode::PageUp, KeyModifiers::empty())],
+        Cmd::Move(Motion::PageUp),
+        "Move the cursor with the motion",
+    );
+    keymap.bind(
+        &[KeyChord::new(KeyCode::PageDown, KeyModifiers::empty())],
+        Cmd::Move(Motion::PageDown),
+        "Move the cursor with the motion",
+    );
+
+    keymap.bind(
         &[KeyChord::new(KeyCode::Left, KeyModifiers::CONTROL)],
         Cmd::Move(Motion::PrevWord),
         "Move to the previous word",
@@ -39,6 +50,17 @@ pub fn keymap() -> Keymap<Cmd> {
         &[KeyChord::new(KeyCode::Right, KeyModifiers::CONTROL)],
         Cmd::Move(Motion::NextWordEnd),
         "Move to the next word end",
+    );
+
+    keymap.bind(
+        &[KeyChord::new(KeyCode::Down, KeyModifiers::CONTROL | KeyModifiers::SHIFT)],
+        Cmd::CreateCursors(Motion::Down),
+        "Add cursors on the line below",
+    );
+    keymap.bind(
+        &[KeyChord::new(KeyCode::Up, KeyModifiers::CONTROL | KeyModifiers::SHIFT)],
+        Cmd::CreateCursors(Motion::Up),
+        "Add cursors on the line above",
     );
 
     keymap.bind(
@@ -65,7 +87,7 @@ pub fn keymap() -> Keymap<Cmd> {
 
     keymap.bind(
         &[KeyChord::new(KeyCode::Enter, KeyModifiers::empty())],
-        Cmd::Input("\n".to_string()),
+        Cmd::Newline,
         "Insert a newline",
     );
     keymap.bind(

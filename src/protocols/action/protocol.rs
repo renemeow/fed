@@ -6,6 +6,7 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::fed::FCmd;
 use crate::fed::FEvent;
+use crate::piece_table::Chunks;
 use crate::piece_table::Kind;
 use crate::piece_table::PieceTable;
 use crate::protocols::action::ActionCmd;
@@ -42,6 +43,7 @@ impl ActionProtocol {
             ActionCmd::MoveCursorToPos { view, pos, move_anchor } => {
                 Self::move_cursor_to_pos(s, view, pos, move_anchor);
             }
+            ActionCmd::CreateCursors { view, motion } => Self::create_cursors(s, view, motion),
             ActionCmd::CreateCursorAtPos { view, pos } => {
                 Self::create_cursor_at_pos(s, view, pos);
             }
@@ -72,6 +74,7 @@ impl ActionProtocol {
             }
 
             ActionCmd::Insert { view, text } => Self::insert(s, view, text),
+            ActionCmd::InsertNewline { view, above } => Self::insert_newline(s, view, above),
             ActionCmd::InsertTab { view } => Self::insert_tab(s, view),
             ActionCmd::InsertAt { view, text, offset } => {
                 Self::insert_at(s, view, text, offset);
@@ -125,6 +128,20 @@ impl ActionProtocol {
             return;
         }
 
+        if matches!(motion, Motion::PageUp | Motion::PageDown) {
+            let height = vse.layout(dse.doc.data.line_count()).content.height;
+            let mut scroll = *vse.scroll;
+
+            scroll.y = if motion == Motion::PageDown {
+                scroll.y + height
+            } else {
+                scroll.y.saturating_sub(height)
+            }
+            .min(dse.doc.data.line_count().saturating_sub(height));
+
+            ViewProtocol::scroll_to(s, view, scroll);
+        }
+
         let _ = s
             .fevent_tx
             .send(crate::fed::FEvent::View(ViewStoreTypes::Event::CursorsMoved { view }));
@@ -149,6 +166,65 @@ impl ActionProtocol {
         vse.cursors.list.push(cursor);
 
         let _ = s.fevent_tx.send(FEvent::View(ViewStoreTypes::Event::CursorsMoved { view }));
+    }
+
+    pub fn create_cursors(s: &mut State, view: ViewId, motion: Motion) {
+        let (vse, dse) =
+            State::vse_and_dse_mut(&mut s.view_store, &mut s.doc_store, &s.index, view).unwrap();
+
+        let mut cursors = vse.cursors.clone();
+        let mut target = None;
+        for cursor in &vse.cursors.list {
+            if dse.max_cursors.is_some_and(|max| cursors.list.len() >= max) {
+                break;
+            }
+
+            let line = dse.doc.data.line_idx_at_offset(cursor.offset);
+            let line = match motion {
+                Motion::Up => line.checked_sub(1),
+                Motion::Down => (line + 1 < dse.doc.data.line_count()).then_some(line + 1),
+                _ => return,
+            };
+            let Some(line) = line else { continue };
+
+            let offset = util::pos_to_offset(Pos::new(cursor.pref_x, line), vse, dse);
+            if cursors.list.iter().any(|c| c.offset == offset) {
+                continue;
+            }
+
+            cursors.list.push(Cursor::new(offset, cursor.pref_x));
+            if motion == Motion::Down || target.is_none() {
+                target = Some(offset);
+            }
+        }
+        let Some(target) = target else { return };
+
+        cursors.normalize();
+        vse.cursors = cursors;
+
+        // Scroll to new cursor if needed.
+        let pos = util::offset_to_pos(target, vse, dse);
+        let content = vse.layout(dse.doc.data.line_count()).content;
+        let mut scroll = *vse.scroll;
+        if content.height > 0 {
+            if pos.y < scroll.y {
+                scroll.y = pos.y;
+            } else if pos.y >= scroll.y + content.height {
+                scroll.y = pos.y + 1 - content.height;
+            }
+        }
+        if content.width > 0 {
+            if pos.x < scroll.x {
+                scroll.x = pos.x;
+            } else if pos.x >= scroll.x + content.width {
+                scroll.x = pos.x + 1 - content.width;
+            }
+        }
+
+        if scroll != *vse.scroll {
+            ViewProtocol::scroll_to(s, view, scroll);
+        }
+        let _ = s.fevent_tx.send(FEvent::View(ViewStoreTypes::Event::CursorsChanged { view }));
     }
 
     pub fn create_cursor_at_pos(s: &mut State, view: ViewId, pos: Pos) {
@@ -415,6 +491,43 @@ impl ActionProtocol {
             cursors
                 .iter()
                 .map(|cursor| Edit { offset: cursor.offset, remove: 0, insert: text.clone() })
+                .collect()
+        });
+    }
+
+    pub fn insert_newline(s: &mut State, view: ViewId, above: bool) {
+        let doc = s.index.view_to_doc(view).unwrap();
+        let indentation = s.doc_store[&doc].indentation;
+
+        Self::execute_transaction(s, view, |data, cursors, tab_width| {
+            cursors
+                .iter()
+                .map(|c| {
+                    let line = data.line_idx_at_offset(c.offset);
+                    let start = data.line_start_offset(line);
+                    let end = if above { data.line_end_offset(line) } else { c.offset };
+
+                    let indent = {
+                        let mut width = 0;
+                        for ch in data.chunks(start..end).flat_map(str::chars) {
+                            match ch {
+                                ' ' => width += 1,
+                                '\t' => width += *tab_width - width % *tab_width,
+                                _ => break,
+                            }
+                        }
+
+                        match indentation {
+                            DocStoreTypes::Indentation::Tabs => {
+                                "\t".repeat(width / *tab_width) + &" ".repeat(width % *tab_width)
+                            }
+                            DocStoreTypes::Indentation::Spaces => " ".repeat(width),
+                        }
+                    };
+                    let insert = if above { format!("{indent}\n") } else { format!("\n{indent}") };
+
+                    Edit { offset: c.offset, remove: 0, insert }
+                })
                 .collect()
         });
     }

@@ -188,11 +188,21 @@ impl PickerProtocol {
         let y = match motion {
             Motion::Up => y.saturating_sub(1).min(last),
             Motion::Down => y.saturating_add(1).min(last),
+            Motion::PageUp => y.saturating_sub(height).min(last),
+            Motion::PageDown => y.saturating_add(height).min(last),
             _ => return,
         };
 
         let start = s.p.picker.offset;
-        if y < start || y >= start + height {
+        if matches!(motion, Motion::PageUp | Motion::PageDown) {
+            s.p.picker.offset = if motion == Motion::PageDown {
+                start + height
+            } else {
+                start.saturating_sub(height)
+            };
+
+            Self::update_list(s, y);
+        } else if y < start || y >= start + height {
             Self::update_list(s, y);
         } else {
             ActionProtocol::move_cursor_to_pos(s, view, Pos::new(x, y - start), true);

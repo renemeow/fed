@@ -15,6 +15,17 @@ pub fn keymap() -> Keymap<Cmd> {
         keymap.bind(&[chord], Cmd::Move(motion), "Move the cursor with the motion");
     }
 
+    keymap.bind(
+        &[KeyChord::new(KeyCode::Char('j'), KeyModifiers::CONTROL | KeyModifiers::SHIFT)],
+        Cmd::CreateCursors(Motion::Down),
+        "Add cursors on the line below",
+    );
+    keymap.bind(
+        &[KeyChord::new(KeyCode::Char('k'), KeyModifiers::CONTROL | KeyModifiers::SHIFT)],
+        Cmd::CreateCursors(Motion::Up),
+        "Add cursors on the line above",
+    );
+
     for (ch, motion) in
         [('H', Motion::Left), ('J', Motion::Down), ('K', Motion::Up), ('L', Motion::Right)]
     {

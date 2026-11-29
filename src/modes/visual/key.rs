@@ -52,6 +52,9 @@ impl VisualKeyInput {
                 motion,
                 move_anchor: false,
             })]),
+            Cmd::CreateCursors(motion) => {
+                Some(vec![FCmd::Action(ActionCmd::CreateCursors { view, motion })])
+            }
             Cmd::ScrollView(motion) => Some(common::scroll_view(s, view, motion)),
             Cmd::Delete | Cmd::Change => {
                 if dse.read_only {

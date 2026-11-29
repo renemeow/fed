@@ -43,6 +43,9 @@ impl SearchKeyInput {
             Cmd::Move(motion) => {
                 Some(vec![FCmd::Action(ActionCmd::MoveCursors { view, motion, move_anchor: true })])
             }
+            Cmd::CreateCursors(motion) => {
+                Some(vec![FCmd::Action(ActionCmd::CreateCursors { view, motion })])
+            }
             Cmd::Yank(motion) => common::yank(s, view, motion),
             Cmd::YankLine => common::yank_line(s, view),
             Cmd::ScrollView(motion) => Some(common::scroll_view(s, view, motion)),

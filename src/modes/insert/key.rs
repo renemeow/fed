@@ -51,7 +51,7 @@ impl InsertKeyInput {
 
                 Some(cmds)
             }
-            Cmd::Tab => {
+            Cmd::Newline | Cmd::Tab => {
                 let mut cmds = Vec::new();
                 if !self.whitespace {
                     cmds.push(FCmd::Action(ActionCmd::EndCommit { doc }));
@@ -59,7 +59,12 @@ impl InsertKeyInput {
                 }
                 self.whitespace = true;
 
-                cmds.push(FCmd::Action(ActionCmd::InsertTab { view }));
+                let action = if matches!(cmd, Cmd::Newline) {
+                    ActionCmd::InsertNewline { view, above: false }
+                } else {
+                    ActionCmd::InsertTab { view }
+                };
+                cmds.push(FCmd::Action(action));
 
                 Some(cmds)
             }
@@ -67,6 +72,11 @@ impl InsertKeyInput {
                 self.whitespace = false;
 
                 Some(vec![FCmd::Action(ActionCmd::MoveCursors { view, motion, move_anchor: true })])
+            }
+            Cmd::CreateCursors(motion) => {
+                self.whitespace = false;
+
+                Some(vec![FCmd::Action(ActionCmd::CreateCursors { view, motion })])
             }
             Cmd::Backspace => {
                 self.whitespace = false;

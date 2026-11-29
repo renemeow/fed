@@ -4,6 +4,8 @@ pub enum Motion {
     Right,
     Up,
     Down,
+    PageUp,
+    PageDown,
     BeginningOfLine,
     EndOfLine,
     BeginningOfDoc,

@@ -30,6 +30,7 @@ pub fn vmode(s: &mut State, view: ViewId) {
     };
     vse.mode_line_config = ModeLineConfig {
         left: vec![
+            ModeLineWidget::Focused { face: Face::default() },
             ModeLineWidget::DocMode { face: Face::default() },
             ModeLineWidget::ViewMode { face: Face::default() },
             ModeLineWidget::Custom(|s, _, _| {

@@ -529,10 +529,10 @@ impl ActionProtocol {
                         }
 
                         match indentation {
-                            DocStoreTypes::Indentation::Tabs => {
-                                "\t".repeat(width / *tab_width) + &" ".repeat(width % *tab_width)
+                            DocStoreTypes::Indentation::Tabs => "\t".repeat(width / *tab_width),
+                            DocStoreTypes::Indentation::Spaces => {
+                                " ".repeat(*tab_width * (width / *tab_width))
                             }
-                            DocStoreTypes::Indentation::Spaces => " ".repeat(width),
                         }
                     };
                     let insert = if above { format!("{indent}\n") } else { format!("\n{indent}") };

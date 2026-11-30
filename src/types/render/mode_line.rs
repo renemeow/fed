@@ -1,12 +1,14 @@
 use crate::state::DocStoreEntry;
 use crate::state::DocStoreTypes;
 use crate::state::State;
+use crate::state::ViewId;
 use crate::state::ViewStoreEntry;
 use crate::state::ViewStoreTypes;
 use crate::types::Face;
 use crate::util;
 
 pub enum ModeLineWidget {
+    Focused { face: Face },
     DocMode { face: Face },
     ViewMode { face: Face },
     ReadWrite { face: Face },
@@ -18,8 +20,20 @@ pub enum ModeLineWidget {
 }
 
 impl ModeLineWidget {
-    pub fn render(&self, s: &State, vse: &ViewStoreEntry, dse: &DocStoreEntry) -> (String, Face) {
+    pub fn render(
+        &self, s: &State, view: ViewId, vse: &ViewStoreEntry, dse: &DocStoreEntry,
+    ) -> (String, Face) {
         match self {
+            Self::Focused { face } => {
+                let mut mode_face = if s.active_views().is_some_and(|v| v.contains(&view)) {
+                    s.theme.error_whitespace
+                } else {
+                    s.theme.mode_line
+                };
+                mode_face.merge(*face);
+
+                ("[OA]".to_string(), mode_face)
+            }
             Self::DocMode { face } => {
                 let mut mode_face = match dse.mode {
                     DocStoreTypes::Mode::Grep => s.theme.search_match,
@@ -92,6 +106,7 @@ impl Default for ModeLineConfig {
     fn default() -> Self {
         Self {
             left: vec![
+                ModeLineWidget::Focused { face: Face::default() },
                 ModeLineWidget::DocMode { face: Face::default() },
                 ModeLineWidget::ViewMode { face: Face::default() },
                 ModeLineWidget::ReadWrite { face: Face::default() },

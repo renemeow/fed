@@ -30,7 +30,7 @@ pub fn render_mode_line(s: &State, viewport: &mut Viewport, view: ViewId) {
     // Force left padding.
     let mut left = Vec::new();
     for widget in &vse.mode_line_config.left {
-        let rendered = widget.render(s, vse, dse);
+        let rendered = widget.render(s, view, vse, dse);
         if rendered.0.is_empty() {
             continue;
         }
@@ -44,15 +44,17 @@ pub fn render_mode_line(s: &State, viewport: &mut Viewport, view: ViewId) {
 
     let mut right = Vec::new();
     for widget in &vse.mode_line_config.right {
-        let rendered = widget.render(s, vse, dse);
+        let rendered = widget.render(s, view, vse, dse);
         if rendered.0.is_empty() {
             continue;
         }
         right.push(rendered);
 
-        // Add padding. Keep the trailing padding as right padding.
+        // Add padding.
         right.push((" ".to_string(), s.theme.mode_line));
     }
+    // Removing trailing padding.
+    right.pop();
 
     let mut x = 0;
 

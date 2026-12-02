@@ -9,128 +9,60 @@ use crate::types::Motion;
 pub fn keymap() -> Keymap<Cmd> {
     let mut keymap = Keymap::new();
 
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Up, KeyModifiers::empty())],
-        Cmd::Move(Motion::Up),
-        "Move the cursor with the motion",
-    );
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Down, KeyModifiers::empty())],
-        Cmd::Move(Motion::Down),
-        "Move the cursor with the motion",
-    );
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Left, KeyModifiers::empty())],
-        Cmd::Move(Motion::Left),
-        "Move the cursor with the motion",
-    );
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Right, KeyModifiers::empty())],
-        Cmd::Move(Motion::Right),
-        "Move the cursor with the motion",
-    );
+    keymap.bind(&[KeyChord::new(KeyCode::Up, KeyModifiers::empty())], Cmd::Move(Motion::Up));
+    keymap.bind(&[KeyChord::new(KeyCode::Down, KeyModifiers::empty())], Cmd::Move(Motion::Down));
+    keymap.bind(&[KeyChord::new(KeyCode::Left, KeyModifiers::empty())], Cmd::Move(Motion::Left));
+    keymap.bind(&[KeyChord::new(KeyCode::Right, KeyModifiers::empty())], Cmd::Move(Motion::Right));
 
-    keymap.bind(
-        &[KeyChord::new(KeyCode::PageUp, KeyModifiers::empty())],
-        Cmd::Move(Motion::PageUp),
-        "Move the cursor with the motion",
-    );
+    keymap
+        .bind(&[KeyChord::new(KeyCode::PageUp, KeyModifiers::empty())], Cmd::Move(Motion::PageUp));
     keymap.bind(
         &[KeyChord::new(KeyCode::PageDown, KeyModifiers::empty())],
         Cmd::Move(Motion::PageDown),
-        "Move the cursor with the motion",
     );
 
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Left, KeyModifiers::CONTROL)],
-        Cmd::Move(Motion::PrevWord),
-        "Move to the previous word",
-    );
+    keymap
+        .bind(&[KeyChord::new(KeyCode::Left, KeyModifiers::CONTROL)], Cmd::Move(Motion::PrevWord));
     keymap.bind(
         &[KeyChord::new(KeyCode::Right, KeyModifiers::CONTROL)],
         Cmd::Move(Motion::NextWordEnd),
-        "Move to the next word end",
     );
 
     keymap.bind(
         &[KeyChord::new(KeyCode::Down, KeyModifiers::CONTROL | KeyModifiers::SHIFT)],
         Cmd::CreateCursors(Motion::Down),
-        "Add cursors on the line below",
     );
     keymap.bind(
         &[KeyChord::new(KeyCode::Up, KeyModifiers::CONTROL | KeyModifiers::SHIFT)],
         Cmd::CreateCursors(Motion::Up),
-        "Add cursors on the line above",
     );
 
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Backspace, KeyModifiers::empty())],
-        Cmd::Backspace,
-        "Delete the character before the cursor",
-    );
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Delete, KeyModifiers::empty())],
-        Cmd::Delete,
-        "Delete the character under the cursor",
-    );
+    keymap.bind(&[KeyChord::new(KeyCode::Backspace, KeyModifiers::empty())], Cmd::Backspace);
+    keymap.bind(&[KeyChord::new(KeyCode::Delete, KeyModifiers::empty())], Cmd::Delete);
 
     keymap.bind(
         &[KeyChord::new(KeyCode::Backspace, KeyModifiers::CONTROL)],
         Cmd::DeleteMotion(Motion::PrevWord),
-        "Delete the previous word",
     );
     keymap.bind(
         &[KeyChord::new(KeyCode::Delete, KeyModifiers::CONTROL)],
         Cmd::DeleteMotion(Motion::NextWordEnd),
-        "Delete the next word",
     );
 
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Enter, KeyModifiers::empty())],
-        Cmd::Newline,
-        "Insert a newline",
-    );
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Tab, KeyModifiers::empty())],
-        Cmd::Tab,
-        "Insert indentation",
-    );
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Char('s'), KeyModifiers::CONTROL)],
-        Cmd::SaveDoc,
-        "Save the document",
-    );
+    keymap.bind(&[KeyChord::new(KeyCode::Enter, KeyModifiers::empty())], Cmd::Newline);
+    keymap.bind(&[KeyChord::new(KeyCode::Tab, KeyModifiers::empty())], Cmd::Tab);
+    keymap.bind(&[KeyChord::new(KeyCode::Char('s'), KeyModifiers::CONTROL)], Cmd::SaveDoc);
     keymap.bind(
         &[KeyChord::new(KeyCode::Char('s'), KeyModifiers::CONTROL | KeyModifiers::SHIFT)],
         Cmd::SaveDocAs,
-        "Save the document as",
     );
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Char('f'), KeyModifiers::CONTROL)],
-        Cmd::FindFile,
-        "Open the file selector",
-    );
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Char('d'), KeyModifiers::CONTROL)],
-        Cmd::SelectDoc,
-        "Open the document selector",
-    );
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Char('t'), KeyModifiers::CONTROL)],
-        Cmd::SelectTheme,
-        "Open the theme selector",
-    );
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Char('i'), KeyModifiers::CONTROL)],
-        Cmd::ToggleIndentation,
-        "Toggle between tabs and spaces for indentation",
-    );
+    keymap.bind(&[KeyChord::new(KeyCode::Char('f'), KeyModifiers::CONTROL)], Cmd::FindFile);
+    keymap.bind(&[KeyChord::new(KeyCode::Char('d'), KeyModifiers::CONTROL)], Cmd::SelectDoc);
+    keymap.bind(&[KeyChord::new(KeyCode::Char('t'), KeyModifiers::CONTROL)], Cmd::SelectTheme);
+    keymap
+        .bind(&[KeyChord::new(KeyCode::Char('i'), KeyModifiers::CONTROL)], Cmd::ToggleIndentation);
 
-    keymap.bind(
-        &[KeyChord::new(KeyCode::Esc, KeyModifiers::empty())],
-        Cmd::Escape,
-        "Exit insert mode",
-    );
+    keymap.bind(&[KeyChord::new(KeyCode::Esc, KeyModifiers::empty())], Cmd::Escape);
 
     keymap
 }

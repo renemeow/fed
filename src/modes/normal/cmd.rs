@@ -1,3 +1,4 @@
+use crate::types::CommandSynopsis;
 use crate::types::Motion;
 use crate::types::RectSplit;
 
@@ -50,4 +51,59 @@ pub enum Cmd {
     EnterGrepMode,
     EnterGrepModeInDir,
     Quit,
+}
+
+impl CommandSynopsis for Cmd {
+    fn synopsis(&self) -> &'static str {
+        match self {
+            Self::Move(_) => "Move the cursor with the motion",
+            Self::CreateCursors(Motion::Down) => "Add cursors on the line below",
+            Self::CreateCursors(Motion::Up) => "Add cursors on the line above",
+            Self::CreateCursors(_) => "Add cursors with the motion",
+            Self::Delete(_) => "Delete the motion",
+            Self::DeleteLine => "Delete the line",
+            Self::Change(_) => "Change the motion",
+            Self::ChangeLine => "Change the line",
+            Self::Yank(_) => "Yank the motion",
+            Self::YankLine => "Yank the line",
+            Self::ScrollView(_) => "Scroll the view",
+            Self::Undo => "Undo",
+            Self::HotRedo => "Redo",
+            Self::Append => "Enter insert mode after the cursor",
+            Self::AppendEndOfLine => "Enter insert mode at the end of the line",
+            Self::InsertLineBelow => "Enter insert mode on a new line below",
+            Self::InsertLineAbove => "Enter insert mode on a new line above",
+            Self::SwapLineDown => "Swap two lines downwards",
+            Self::SwapLineUp => "Swipe lines upwards",
+            Self::Indent => "Indent the lines",
+            Self::Dedent => "Dedent the lines",
+            Self::Paste => "Paste the clipboard at the cursor",
+            Self::DeleteChar => "Delete the character under the cursor",
+            Self::Replace | Self::ReplaceChar(_) => "Replace the character under the cursor",
+            Self::NewDoc => "Create a new document",
+            Self::SaveDoc => "Save the document",
+            Self::SaveDocAs => "Save the document as",
+            Self::Reload => "Reload the document from disk",
+            Self::FindFile => "Open the file selector",
+            Self::SelectDoc => "Open the document selector",
+            Self::SelectTheme => "Open the theme selector",
+            Self::ToggleIndentation => "Toggle between tabs and spaces for indentation",
+            Self::Jump => "Jump to a line",
+            Self::SplitWindow(_) => "Split the window",
+            Self::FocusWindow(_) => "Focus the window",
+            Self::IncreaseWindow => "Increase the window size",
+            Self::DecreaseWindow => "Decrease the window size",
+            Self::EnterInsertMode => "Enter insert mode",
+            Self::EnterDirMode => "Open the directory viewer",
+            Self::EnterManageMode => "Open the document and view manager",
+            Self::ShowKeybinds => "Open the keybind viewer",
+            Self::EnterVisualMode => "Start a selection",
+            Self::EnterVisualLineMode => "Start a linewise selection",
+            Self::EnterSearchMode => "Search the current document",
+            Self::ShowGrep => "Open the grep results",
+            Self::EnterGrepMode => "Search the current working directory",
+            Self::EnterGrepModeInDir => "Search a directory",
+            Self::Quit => "Quit fed",
+        }
+    }
 }

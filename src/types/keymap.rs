@@ -74,9 +74,13 @@ impl Display for KeyChord {
     }
 }
 
+pub trait CommandSynopsis {
+    fn synopsis(&self) -> &'static str;
+}
+
 #[derive(Clone)]
 enum KeyNode<Command: Clone> {
-    Leaf(Command, &'static str),
+    Leaf(Command),
     Prefix(HashMap<KeyChord, Self>),
 }
 
@@ -87,11 +91,11 @@ pub struct Keymap<Command: Clone> {
 impl<Command: Clone> Keymap<Command> {
     pub fn new() -> Self { Self { root: HashMap::new() } }
 
-    pub fn bind(&mut self, chords: &[KeyChord], command: Command, synopsis: &'static str) {
+    pub fn bind(&mut self, chords: &[KeyChord], command: Command) {
         let mut curr = &mut self.root;
         for (idx, chord) in chords.iter().enumerate() {
             if idx == chords.len() - 1 {
-                curr.insert(*chord, KeyNode::Leaf(command.clone(), synopsis));
+                curr.insert(*chord, KeyNode::Leaf(command.clone()));
             } else {
                 let node = curr.entry(*chord).or_insert_with(|| KeyNode::Prefix(HashMap::new()));
                 if let KeyNode::Prefix(next_map) = node {
@@ -122,7 +126,7 @@ impl<Command: Clone> Keymap<Command> {
         }
 
         match target {
-            Some(KeyNode::Leaf(cmd, _)) => ParseResult::Exact(cmd.clone()),
+            Some(KeyNode::Leaf(cmd)) => ParseResult::Exact(cmd.clone()),
             Some(KeyNode::Prefix(_)) => ParseResult::Prefix,
             None => ParseResult::Invalid,
         }
@@ -142,7 +146,7 @@ pub struct KeymapHelp {
     pub bindings: Vec<KeymapHelpBinding>,
 }
 
-impl<Command: Clone + Debug> Keymap<Command> {
+impl<Command: Clone + Debug + CommandSynopsis> Keymap<Command> {
     pub fn help(&self, mode: &'static str) -> KeymapHelp {
         let mut bindings = Vec::new();
 
@@ -167,10 +171,10 @@ impl<Command: Clone + Debug> Keymap<Command> {
                 if prefix.is_empty() { chord.to_string() } else { format!("{prefix} {chord}") };
 
             match node {
-                KeyNode::Leaf(command, synopsis) => bindings.push(KeymapHelpBinding {
+                KeyNode::Leaf(command) => bindings.push(KeymapHelpBinding {
                     sequence,
                     command: format!("{command:?}"),
-                    synopsis,
+                    synopsis: command.synopsis(),
                 }),
                 KeyNode::Prefix(children) => Self::collect_bindings(children, &sequence, bindings),
             }

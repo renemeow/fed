@@ -25,6 +25,7 @@ pub use input::PasteInputHandler;
 pub use input::PasteInputPriority;
 pub use input::ResizeInputHandler;
 pub use input::ResizeInputPriority;
+pub use keymap::CommandSynopsis;
 pub use keymap::KeyChord;
 pub use keymap::Keymap;
 pub use keymap::KeymapHelp;

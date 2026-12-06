@@ -45,7 +45,7 @@ impl GrepKeyInput {
             Cmd::SaveAll => Some(vec![FCmd::Grep(GrepCmd::SaveAll)]),
             Cmd::FindFile => Some(common::find_file(s)),
             Cmd::SelectDoc => Some(common::select_doc(s)),
-            Cmd::SelectTheme => Some(common::select_theme()),
+            Cmd::SelectTheme => Some(common::select_theme(s)),
             Cmd::Jump => common::jump(s, view, true),
             Cmd::Select => Some(vec![FCmd::Grep(GrepCmd::SelectResult)]),
             Cmd::FocusWindow(motion) => common::focus_window(s, motion),

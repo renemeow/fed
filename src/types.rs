@@ -41,3 +41,4 @@ pub use span::Span;
 pub use syntax::SyntaxHighlight;
 pub use syntax::SyntaxTheme;
 pub use theme::Theme;
+pub use theme::ThemeCatalog;

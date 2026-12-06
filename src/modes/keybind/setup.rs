@@ -3,7 +3,6 @@ use unicode_width::UnicodeWidthStr;
 pub use crate::modes::read::setup::dmode;
 pub use crate::modes::read::setup::vmode;
 use crate::piece_table::PieceTable;
-use crate::protocols::keybind::KeybindProtocol;
 use crate::state::DocStoreTypes;
 use crate::state::State;
 use crate::types::KeymapHelpBinding;
@@ -46,6 +45,4 @@ pub fn setup(s: &mut State) {
     dse.read_only = true;
 
     s.p.keybind.view = s.create_view(doc);
-
-    KeybindProtocol::decorate(s);
 }

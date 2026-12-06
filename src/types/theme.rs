@@ -1,3 +1,6 @@
+use std::collections::BTreeMap;
+use std::collections::btree_map::Entry;
+
 use crate::types::Face;
 use crate::types::Rgb;
 use crate::types::SyntaxTheme;
@@ -21,8 +24,41 @@ pub struct Theme {
     pub dir_header: Face,
 }
 
-impl Default for Theme {
-    fn default() -> Self { Self::dark() }
+pub struct ThemeCatalog {
+    entries: BTreeMap<String, (String, Theme)>,
+}
+
+impl Default for ThemeCatalog {
+    fn default() -> Self {
+        let mut catalog = Self { entries: BTreeMap::new() };
+        catalog.register("dark".into(), "Dark".into(), Theme::dark()).unwrap();
+        catalog.register("light".into(), "Light".into(), Theme::light()).unwrap();
+        catalog
+    }
+}
+
+impl ThemeCatalog {
+    pub const DEFAULT_ID: &str = "dark";
+
+    pub fn register(&mut self, id: String, name: String, theme: Theme) -> Result<(), String> {
+        if id.trim().is_empty() || name.trim().is_empty() {
+            return Err("the ID and display name must not be empty".into());
+        }
+
+        match self.entries.entry(id) {
+            Entry::Vacant(entry) => {
+                entry.insert((name, theme));
+                Ok(())
+            }
+            Entry::Occupied(entry) => Err(format!("duplicate ID {:?}", entry.key())),
+        }
+    }
+
+    pub fn get(&self, id: &str) -> Option<&Theme> { self.entries.get(id).map(|(_, theme)| theme) }
+
+    pub fn names(&self) -> impl Iterator<Item = (&str, &str)> {
+        self.entries.iter().map(|(id, (name, _))| (id.as_str(), name.as_str()))
+    }
 }
 
 impl Theme {

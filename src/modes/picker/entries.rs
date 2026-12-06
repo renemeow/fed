@@ -4,7 +4,6 @@ use std::fmt;
 use crate::protocols::io::IoFileEntry;
 use crate::protocols::picker::PickerEntry;
 use crate::state::DocId;
-use crate::types::Theme;
 
 impl fmt::Display for IoFileEntry {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -37,12 +36,12 @@ impl PickerEntry for DocEntry {
 }
 
 pub struct ThemeEntry {
-    pub name: &'static str,
-    pub theme: Theme,
+    pub id: String,
+    pub name: String,
 }
 
 impl fmt::Display for ThemeEntry {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(self.name) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(&self.name) }
 }
 
 impl PickerEntry for ThemeEntry {

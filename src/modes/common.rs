@@ -18,7 +18,6 @@ use crate::protocols::doc_view::DocViewCmd;
 use crate::protocols::doc_view::DocViewProtocol;
 use crate::protocols::io::IoCmd;
 use crate::protocols::io::IoFileEntry;
-use crate::protocols::keybind::KeybindProtocol;
 use crate::protocols::mp::MpCmd;
 use crate::protocols::picker::PickerCmd;
 use crate::protocols::picker::PickerEntry;
@@ -32,7 +31,6 @@ use crate::state::ViewStoreTypes;
 use crate::types::Motion;
 use crate::types::Pos;
 use crate::types::RectSplit;
-use crate::types::Theme;
 use crate::types::render::WindowId;
 use crate::util;
 
@@ -737,19 +735,20 @@ pub fn select_doc(s: &State) -> Vec<FCmd> {
     })]
 }
 
-pub fn select_theme() -> Vec<FCmd> {
-    let entries: Vec<Box<dyn PickerEntry>> = vec![
-        Box::new(ThemeEntry { name: "Dark", theme: Theme::dark() }),
-        Box::new(ThemeEntry { name: "Light", theme: Theme::light() }),
-    ];
+pub fn select_theme(s: &State) -> Vec<FCmd> {
+    let entries = s
+        .themes
+        .names()
+        .map(|(id, name)| {
+            Box::new(ThemeEntry { id: id.into(), name: name.into() }) as Box<dyn PickerEntry>
+        })
+        .collect();
 
     let callback = Box::new(|s: &mut State, selected: Option<Box<dyn PickerEntry>>| {
         let Some(selected) = selected else { return };
 
         let entry = selected.into_any().downcast::<ThemeEntry>().unwrap();
-        s.theme = entry.theme;
-        DirProtocol::decorate(s);
-        KeybindProtocol::decorate(s);
+        s.set_theme(&entry.id);
     });
 
     vec![FCmd::Picker(PickerCmd::Open { width: 24, height: 9, entries, callback })]

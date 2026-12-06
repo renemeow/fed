@@ -24,6 +24,7 @@ use crate::types::KeymapHelp;
 use crate::types::Pos;
 use crate::types::Rect;
 use crate::types::Theme;
+use crate::types::ThemeCatalog;
 use crate::types::render::Renderer;
 use crate::types::render::WindowId;
 use crate::types::render::Workspace;
@@ -43,6 +44,7 @@ pub struct State {
     pub view_store: ViewStore,
 
     pub theme: Theme,
+    pub themes: ThemeCatalog,
     pub keymap_help: Vec<KeymapHelp>,
 
     pub fevent_tx: UnboundedSender<FEvent>,
@@ -52,8 +54,9 @@ pub struct State {
 impl State {
     pub fn new(
         width: usize, height: usize, fevent_tx: UnboundedSender<FEvent>,
-        async_fcmd_tx: UnboundedSender<FCmd>, keymap_help: Vec<KeymapHelp>,
+        async_fcmd_tx: UnboundedSender<FCmd>, themes: ThemeCatalog, keymap_help: Vec<KeymapHelp>,
     ) -> Self {
+        let theme = themes.get(ThemeCatalog::DEFAULT_ID).unwrap().clone();
         let mut s = Self {
             next_doc_id: 1,
             next_view_id: 1,
@@ -62,7 +65,8 @@ impl State {
             workspace: Workspace::new(Rect::new(Pos::default(), width, height)),
             doc_store: DocStore::default(),
             view_store: ViewStore::default(),
-            theme: Theme::default(),
+            theme,
+            themes,
             keymap_help,
             fevent_tx,
             async_fcmd_tx,
@@ -215,6 +219,13 @@ impl State {
         }
 
         Some(views[0])
+    }
+
+    pub fn set_theme(&mut self, id: &str) {
+        let Some(theme) = self.themes.get(id) else { return };
+        self.theme = theme.clone();
+
+        let _ = self.fevent_tx.send(FEvent::ThemeChanged);
     }
 
     pub fn dmode(&mut self, doc: DocId) {

@@ -50,7 +50,7 @@ impl DirKeyInput {
             Cmd::ScrollView(motion) => Some(common::scroll_view(s, view, motion)),
             Cmd::FindFile => Some(common::find_file(s)),
             Cmd::SelectDoc => Some(common::select_doc(s)),
-            Cmd::SelectTheme => Some(common::select_theme()),
+            Cmd::SelectTheme => Some(common::select_theme(s)),
             Cmd::Jump => common::jump(s, view, true),
             Cmd::Create => Some(Self::create(s)),
             Cmd::Rename => Self::rename(s, view),

@@ -112,7 +112,7 @@ impl InsertKeyInput {
             }
             Cmd::FindFile => Some(common::find_file(s)),
             Cmd::SelectDoc => Some(common::select_doc(s)),
-            Cmd::SelectTheme => Some(common::select_theme()),
+            Cmd::SelectTheme => Some(common::select_theme(s)),
             Cmd::ToggleIndentation => {
                 Some(vec![FCmd::Action(ActionCmd::ToggleIndentation { doc })])
             }

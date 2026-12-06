@@ -14,11 +14,13 @@ use crate::input_router::InputRouter;
 use crate::protocol_router::ProtocolRouter;
 use crate::protocols::action::ActionCmd;
 use crate::protocols::dir::DirCmd;
+use crate::protocols::dir::DirProtocol;
 use crate::protocols::doc_view::DocViewCmd;
 use crate::protocols::grep::GrepCmd;
 use crate::protocols::grep::GrepProtocol;
 use crate::protocols::io::IoCmd;
 use crate::protocols::keybind::KeybindCmd;
+use crate::protocols::keybind::KeybindProtocol;
 use crate::protocols::manage::ManageCmd;
 use crate::protocols::manage::ManageProtocol;
 use crate::protocols::mp::MpCmd;
@@ -38,6 +40,7 @@ use crate::state::ViewId;
 use crate::state::ViewStoreTypes;
 use crate::types::Pos;
 use crate::types::RectSplit;
+use crate::types::ThemeCatalog;
 use crate::types::render::Screen;
 use crate::types::render::WindowId;
 use crate::util;
@@ -67,6 +70,7 @@ pub enum FCmd {
 pub enum FEvent {
     Doc(DocStoreTypes::Event),
     View(ViewStoreTypes::Event),
+    ThemeChanged,
 }
 
 pub struct Fed {
@@ -85,14 +89,20 @@ pub struct Fed {
 impl Fed {
     pub fn new(
         width: usize, height: usize, path: Option<PathBuf>, input_rx: UnboundedReceiver<Event>,
-        shutdown_tx: UnboundedSender<()>, input_router: InputRouter,
+        shutdown_tx: UnboundedSender<()>, themes: ThemeCatalog, input_router: InputRouter,
     ) -> (Self, UnboundedSender<FCmd>, DocId) {
         let (fevent_tx, fevent_rx) = unbounded_channel();
         let (async_fcmd_tx, async_fcmd_rx) = unbounded_channel();
 
         let screen = Screen::new(width, height);
-        let mut s =
-            State::new(width, height, fevent_tx, async_fcmd_tx.clone(), input_router.keymap_help());
+        let mut s = State::new(
+            width,
+            height,
+            fevent_tx,
+            async_fcmd_tx.clone(),
+            themes,
+            input_router.keymap_help(),
+        );
 
         let doc = s.create_doc(path.filter(|p| !p.is_dir())).unwrap();
 
@@ -149,10 +159,15 @@ impl Fed {
         while let Ok(event) = self.fevent_rx.try_recv() {
             match event {
                 FEvent::Doc(event) => {
+                    KeybindProtocol::exec_doc_event(&mut self.s, &event);
                     ManageProtocol::exec_doc_event(&mut self.s, &event);
                     ViewProtocol::exec_doc_event(&mut self.s, &event);
                     SearchProtocol::exec_doc_event(&mut self.s, &event);
                     TreeSitterProtocol::exec_doc_event(&mut self.s, &event);
+                }
+                FEvent::ThemeChanged => {
+                    DirProtocol::exec_theme_changed_event(&mut self.s);
+                    KeybindProtocol::exec_theme_changed_event(&mut self.s);
                 }
                 FEvent::View(event) => {
                     ManageProtocol::exec_view_event(&mut self.s, &event);

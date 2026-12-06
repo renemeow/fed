@@ -52,6 +52,8 @@ impl DirProtocol {
         }
     }
 
+    pub fn exec_theme_changed_event(s: &mut State) { Self::decorate(s); }
+
     pub fn init(s: &mut State) {
         s.p.dir.rev += 1;
 
@@ -416,8 +418,8 @@ impl DirProtocol {
         let _ = async_fcmd_tx.send(FCmd::Dir(DirCmd::InitCompletion { entries, printables, rev }));
     }
 
-    pub fn decorate(s: &mut State) {
-        let dse = s.doc_store.get(&s.p.dir.doc).unwrap();
+    fn decorate(s: &mut State) {
+        let Some(dse) = s.doc_store.get(&s.p.dir.doc) else { return };
 
         let face = Face { fg: s.theme.gutter.fg, ..Face::default() };
         let mut spans = Vec::new();

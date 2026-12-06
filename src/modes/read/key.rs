@@ -47,7 +47,7 @@ impl ReadKeyInput {
             Cmd::ScrollView(motion) => Some(common::scroll_view(s, view, motion)),
             Cmd::FindFile => Some(common::find_file(s)),
             Cmd::SelectDoc => Some(common::select_doc(s)),
-            Cmd::SelectTheme => Some(common::select_theme()),
+            Cmd::SelectTheme => Some(common::select_theme(s)),
             Cmd::Jump => common::jump(s, view, true),
             Cmd::SplitWindow(direction) => common::split_window(s, doc, direction),
             Cmd::FocusWindow(motion) => common::focus_window(s, motion),

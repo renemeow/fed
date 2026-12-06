@@ -29,9 +29,17 @@ impl KeybindProtocol {
         DocViewProtocol::show(s, s.p.keybind.doc, Some(s.p.keybind.view), window, false, None);
     }
 
-    pub fn decorate(s: &mut State) {
+    pub fn exec_doc_event(s: &mut State, event: &DocStoreTypes::Event) {
+        if matches!(event, DocStoreTypes::Event::Created { doc } if *doc == s.p.keybind.doc) {
+            Self::decorate(s);
+        }
+    }
+
+    pub fn exec_theme_changed_event(s: &mut State) { Self::decorate(s); }
+
+    fn decorate(s: &mut State) {
         let doc = s.p.keybind.doc;
-        let dse = s.doc_store.get(&doc).unwrap();
+        let Some(dse) = s.doc_store.get(&doc) else { return };
 
         if dse.mode != DocStoreTypes::Mode::Keybind {
             return;

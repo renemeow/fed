@@ -44,7 +44,7 @@ impl ManageKeyInput {
             Cmd::ScrollView(motion) => Some(common::scroll_view(s, view, motion)),
             Cmd::FindFile => Some(common::find_file(s)),
             Cmd::SelectDoc => Some(common::select_doc(s)),
-            Cmd::SelectTheme => Some(common::select_theme()),
+            Cmd::SelectTheme => Some(common::select_theme(s)),
             Cmd::Jump => common::jump(s, view, true),
             Cmd::Select => Some(vec![FCmd::Manage(ManageCmd::Select)]),
             Cmd::Close => Some(vec![FCmd::Manage(ManageCmd::Close)]),

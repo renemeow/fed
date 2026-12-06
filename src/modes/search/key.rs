@@ -3,7 +3,6 @@ use crossterm::event::KeyEvent;
 use crate::fed::FCmd;
 use crate::modes::common;
 use crate::modes::search::cmd::Cmd;
-use crate::modes::search::keymap;
 use crate::protocols::action::ActionCmd;
 use crate::protocols::dir::DirCmd;
 use crate::protocols::grep::GrepCmd;
@@ -29,8 +28,7 @@ pub struct SearchKeyInput {
 }
 
 impl SearchKeyInput {
-    pub fn new() -> Self {
-        let keymap = keymap::keymap();
+    pub fn new(keymap: Keymap<Cmd>) -> Self {
         Self { keymap, pending_keys: Vec::new(), last_view: None }
     }
 

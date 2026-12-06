@@ -5,7 +5,6 @@ use crossterm::event::KeyEvent;
 use crate::fed::FCmd;
 use crate::modes::common;
 use crate::modes::dir::cmd::Cmd;
-use crate::modes::dir::keymap;
 use crate::protocols::action::ActionCmd;
 use crate::protocols::dir::DirCmd;
 use crate::protocols::dir::DirEntry;
@@ -34,8 +33,8 @@ pub struct DirKeyInput {
 }
 
 impl DirKeyInput {
-    pub fn new() -> Self {
-        Self { keymap: keymap::keymap(), pending_keys: Vec::new(), last_view: None }
+    pub fn new(keymap: Keymap<Cmd>) -> Self {
+        Self { keymap, pending_keys: Vec::new(), last_view: None }
     }
 
     fn exec(s: &State, cmd: Cmd) -> Option<Vec<FCmd>> {

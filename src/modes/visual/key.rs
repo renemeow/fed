@@ -7,7 +7,6 @@ use crate::modes::common;
 use crate::modes::visual::VisualPasteInput;
 use crate::modes::visual::align;
 use crate::modes::visual::cmd::Cmd;
-use crate::modes::visual::keymap;
 use crate::piece_table::Chunks;
 use crate::protocols::action::ActionCmd;
 use crate::protocols::dir::DirCmd;
@@ -36,8 +35,7 @@ pub struct VisualKeyInput {
 }
 
 impl VisualKeyInput {
-    pub fn new() -> Self {
-        let keymap = keymap::keymap();
+    pub fn new(keymap: Keymap<Cmd>) -> Self {
         Self { keymap, pending_keys: Vec::new(), last_view: None }
     }
 

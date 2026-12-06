@@ -47,6 +47,7 @@ use tokio::sync::mpsc::unbounded_channel;
 
 use crate::cli::Cli;
 use crate::fed::Fed;
+use crate::input_router::InputRouter;
 
 async fn input(tx: UnboundedSender<Event>) -> std::io::Result<()> {
     let mut reader = EventStream::new();
@@ -62,10 +63,10 @@ async fn input(tx: UnboundedSender<Event>) -> std::io::Result<()> {
 
 fn setup(
     cli: Cli, input_rx: UnboundedReceiver<Event>, shutdown_tx: UnboundedSender<()>, width: usize,
-    height: usize,
+    height: usize, input_router: InputRouter,
 ) -> Fed {
     let (fed, async_fcmd_tx, doc) =
-        Fed::new(width, height, cli.path.clone(), input_rx, shutdown_tx);
+        Fed::new(width, height, cli.path.clone(), input_rx, shutdown_tx, input_router);
 
     tokio::spawn(async move { Fed::stage1(async_fcmd_tx, doc, cli).await });
 
@@ -104,6 +105,14 @@ async fn main() -> std::io::Result<()> {
         std::env::set_current_dir(path)?;
     }
 
+    let input_router = match InputRouter::new() {
+        Ok(router) => router,
+        Err(err) => {
+            eprintln!("{err}");
+            std::process::exit(1);
+        }
+    };
+
     let mut piped = None;
     if !std::io::stdin().is_terminal() {
         let mut buf = String::new();
@@ -137,7 +146,7 @@ async fn main() -> std::io::Result<()> {
     let (shutdown_tx, mut shutdown_rx) = unbounded_channel();
 
     let (width, height) = crossterm::terminal::size()?;
-    let mut fed = setup(cli, input_rx, shutdown_tx, width as usize, height as usize);
+    let mut fed = setup(cli, input_rx, shutdown_tx, width as usize, height as usize, input_router);
 
     tokio::select! {
         _ = input(input_tx) => {}

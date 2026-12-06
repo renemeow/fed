@@ -84,29 +84,95 @@ enum KeyNode<Command: Clone> {
     Prefix(HashMap<KeyChord, Self>),
 }
 
+pub struct KeymapBuilder<Command> {
+    bindings: Vec<(Command, Vec<Vec<KeyChord>>)>,
+}
+
+impl<Command: Clone + Debug + Eq> KeymapBuilder<Command> {
+    pub const fn new() -> Self { Self { bindings: Vec::new() } }
+
+    pub fn bind_default(&mut self, chords: &[KeyChord], cmd: Command) {
+        if let Some((_, sequences)) = self.bindings.iter_mut().find(|(curr, _)| *curr == cmd) {
+            sequences.push(chords.to_vec());
+        } else {
+            self.bind(cmd, vec![chords.to_vec()]);
+        }
+    }
+
+    /// An empty list unbinds the command.
+    pub fn bind(&mut self, cmd: Command, sequences: Vec<Vec<KeyChord>>) {
+        if let Some((_, curr)) = self.bindings.iter_mut().find(|(curr, _)| *curr == cmd) {
+            *curr = sequences;
+        } else {
+            self.bindings.push((cmd, sequences));
+        }
+    }
+
+    pub fn finalize(self, mode: &str) -> Result<Keymap<Command>, String> {
+        let mut bindings: Vec<_> = self
+            .bindings
+            .iter()
+            .flat_map(|(command, sequences)| sequences.iter().map(move |seq| (seq, command)))
+            .collect();
+        bindings.sort_by_key(|(sequence, _)| sequence.len());
+
+        let mut root = HashMap::new();
+        for (sequence, command) in bindings {
+            Self::insert(&mut root, sequence, command).map_err(|err| format!("{mode}: {err}"))?;
+        }
+
+        Ok(Keymap { root })
+    }
+
+    fn insert(
+        root: &mut HashMap<KeyChord, KeyNode<Command>>, sequence: &[KeyChord], cmd: &Command,
+    ) -> Result<(), String> {
+        let Some((last, prefix)) = sequence.split_last() else {
+            return Err(format!("empty key sequence for {cmd:?}"));
+        };
+
+        let mut curr = root;
+        for (idx, chord) in prefix.iter().enumerate() {
+            match curr.entry(*chord).or_insert_with(|| KeyNode::Prefix(HashMap::new())) {
+                KeyNode::Prefix(children) => curr = children,
+                KeyNode::Leaf(existing) => {
+                    let short = {
+                        let sequence: &[KeyChord] = &sequence[..=idx];
+                        sequence.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ")
+                    };
+                    let long =
+                        sequence.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
+
+                    return Err(format!(
+                        "{short:?} ({existing:?}) is a prefix of {long:?} ({cmd:?})"
+                    ));
+                }
+            }
+        }
+
+        match curr.entry(*last) {
+            std::collections::hash_map::Entry::Vacant(entry) => {
+                entry.insert(KeyNode::Leaf(cmd.clone()));
+            }
+            std::collections::hash_map::Entry::Occupied(entry) => {
+                if let KeyNode::Leaf(existing) = entry.get() {
+                    return Err(format!(
+                        "duplicate binding {:?} for {existing:?} ({cmd:?})",
+                        sequence.iter().map(ToString::to_string).collect::<Vec<_>>().join(" "),
+                    ));
+                }
+            }
+        }
+
+        Ok(())
+    }
+}
+
 pub struct Keymap<Command: Clone> {
     root: HashMap<KeyChord, KeyNode<Command>>,
 }
 
 impl<Command: Clone> Keymap<Command> {
-    pub fn new() -> Self { Self { root: HashMap::new() } }
-
-    pub fn bind(&mut self, chords: &[KeyChord], command: Command) {
-        let mut curr = &mut self.root;
-        for (idx, chord) in chords.iter().enumerate() {
-            if idx == chords.len() - 1 {
-                curr.insert(*chord, KeyNode::Leaf(command.clone()));
-            } else {
-                let node = curr.entry(*chord).or_insert_with(|| KeyNode::Prefix(HashMap::new()));
-                if let KeyNode::Prefix(next_map) = node {
-                    curr = next_map;
-                } else {
-                    panic!();
-                }
-            }
-        }
-    }
-
     pub fn parse(&self, chords: &[KeyChord]) -> ParseResult<Command> {
         let mut curr = &self.root;
         let mut target = None;

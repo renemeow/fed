@@ -28,6 +28,7 @@ pub use input::ResizeInputPriority;
 pub use keymap::CommandSynopsis;
 pub use keymap::KeyChord;
 pub use keymap::Keymap;
+pub use keymap::KeymapBuilder;
 pub use keymap::KeymapHelp;
 pub use keymap::KeymapHelpBinding;
 pub use keymap::ParseResult;

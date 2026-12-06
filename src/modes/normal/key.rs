@@ -5,7 +5,6 @@ use unicode_segmentation::UnicodeSegmentation;
 use crate::fed::FCmd;
 use crate::modes::common;
 use crate::modes::normal::cmd::Cmd;
-use crate::modes::normal::keymap;
 use crate::protocols::action::ActionCmd;
 use crate::protocols::action::ActionProtocol;
 use crate::protocols::dir::DirCmd;
@@ -37,8 +36,8 @@ pub struct NormalKeyInput {
 }
 
 impl NormalKeyInput {
-    pub fn new() -> Self {
-        Self { keymap: keymap::keymap(), pending_keys: Vec::new(), replace: false, last_view: None }
+    pub fn new(keymap: Keymap<Cmd>) -> Self {
+        Self { keymap, pending_keys: Vec::new(), replace: false, last_view: None }
     }
 
     fn exec(&mut self, s: &State, cmd: Cmd) -> Option<Vec<FCmd>> {

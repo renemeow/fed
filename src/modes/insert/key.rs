@@ -5,7 +5,6 @@ use crossterm::event::KeyModifiers;
 use crate::fed::FCmd;
 use crate::modes::common;
 use crate::modes::insert::cmd::Cmd;
-use crate::modes::insert::keymap;
 use crate::protocols::action::ActionCmd;
 use crate::state::State;
 use crate::state::ViewId;
@@ -27,8 +26,7 @@ pub struct InsertKeyInput {
 }
 
 impl InsertKeyInput {
-    pub fn new() -> Self {
-        let keymap = keymap::keymap();
+    pub fn new(keymap: Keymap<Cmd>) -> Self {
         Self { keymap, pending_keys: Vec::new(), whitespace: false, last_view: None }
     }
 

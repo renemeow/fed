@@ -85,12 +85,11 @@ pub struct Fed {
 impl Fed {
     pub fn new(
         width: usize, height: usize, path: Option<PathBuf>, input_rx: UnboundedReceiver<Event>,
-        shutdown_tx: UnboundedSender<()>,
+        shutdown_tx: UnboundedSender<()>, input_router: InputRouter,
     ) -> (Self, UnboundedSender<FCmd>, DocId) {
         let (fevent_tx, fevent_rx) = unbounded_channel();
         let (async_fcmd_tx, async_fcmd_rx) = unbounded_channel();
 
-        let input_router = InputRouter::default();
         let screen = Screen::new(width, height);
         let mut s =
             State::new(width, height, fevent_tx, async_fcmd_tx.clone(), input_router.keymap_help());

@@ -1,7 +1,7 @@
 mod align;
 mod cmd;
 mod key;
-mod keymap;
+pub mod keymap;
 mod mouse;
 mod paste;
 

@@ -5,7 +5,6 @@ use crossterm::event::KeyModifiers;
 use crate::fed::FCmd;
 use crate::modes::common;
 use crate::modes::mp::cmd::Cmd;
-use crate::modes::mp::keymap;
 use crate::protocols::action::ActionCmd;
 use crate::protocols::mp::MpCmd;
 use crate::protocols::mp::MpKind;
@@ -26,8 +25,7 @@ pub struct MpKeyInput {
 }
 
 impl MpKeyInput {
-    pub fn new() -> Self {
-        let keymap = keymap::keymap();
+    pub fn new(keymap: Keymap<Cmd>) -> Self {
         Self { keymap, pending_keys: Vec::new(), last_view: None }
     }
 

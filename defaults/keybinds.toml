@@ -10,6 +10,8 @@
 # prefix conflics also cause an error at startup.
 #
 # Possible values: a string or a list of strings.
+# Possible chords: "<MODIFIERS-KEY>".
+# Possible chord modifier keys: C (Control), A (Alt), S (Shift), Super, Hyper, Meta.
 
 [dir]
 create = "n"

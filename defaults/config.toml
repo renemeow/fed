@@ -43,7 +43,8 @@ carriage_return = "␍"
 # no control characters or newlines.
 #
 # Possible values: list of { kind = KIND, face = FACE }, { kind = "text", text = TEXT, face = FACE }.
-# Possible kinds: focused, doc_mode, view_mode, read_write, file_path, cursor_pos, search_matches, #                 text.
+# Possible kinds: focused, doc_mode, view_mode, read_write, file_path, cursor_pos, search_matches,
+#                 text.
 # [view.mode_line]
 # left = [
 #     { kind = "focused" },

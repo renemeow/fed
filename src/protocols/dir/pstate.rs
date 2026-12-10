@@ -19,7 +19,7 @@ pub enum DirEntryKind {
 }
 
 impl Display for DirEntryKind {
-    fn fmt(&self, f: &mut Formatter<'_>) -> Result { write!(f, "\"{self}\"") }
+    fn fmt(&self, f: &mut Formatter<'_>) -> Result { write!(f, "{self:?}") }
 }
 
 #[derive(Default, Clone)]

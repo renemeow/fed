@@ -239,7 +239,7 @@ dependencies = [
 
 [[package]]
 name = "fed"
-version = "4.0.0-rc1"
+version = "4.0.0-rc2"
 dependencies = [
  "anstyle-parse",
  "arboard",

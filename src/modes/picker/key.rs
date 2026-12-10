@@ -22,7 +22,7 @@ pub struct PickerKeyInput {
 }
 
 impl PickerKeyInput {
-    pub fn new(keymap: Keymap<Cmd>) -> Self { Self { keymap, pending_keys: Vec::new() } }
+    pub const fn new(keymap: Keymap<Cmd>) -> Self { Self { keymap, pending_keys: Vec::new() } }
 
     fn exec(s: &State, cmd: Cmd) -> Vec<FCmd> {
         let view = s.p.picker.input_view;

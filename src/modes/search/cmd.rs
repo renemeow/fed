@@ -5,7 +5,7 @@ use crate::types::CommandSynopsis;
 use crate::types::Motion;
 use crate::types::RectSplit;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cmd {
     Move(Motion),
     CreateCursors(Motion),

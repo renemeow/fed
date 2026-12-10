@@ -87,7 +87,7 @@ impl PieceTable {
         assert!(offset <= self.byte_len,);
 
         let text = text.as_ref();
-        assert!(!text.is_empty());
+        assert_ne!(text, "");
 
         let mut piece_offset = 0;
         let mut piece_idx = 0;
@@ -201,7 +201,7 @@ impl PieceTable {
 
             match (remove_start, remove_end) {
                 (false, true) => {
-                    removals.push(Removal::End { piece_idx, byte_len: piece_end - offset })
+                    removals.push(Removal::End { piece_idx, byte_len: piece_end - offset });
                 }
                 (true, true) => {
                     if let Some(Removal::Full { end_idx, .. }) = removals.last_mut() {
@@ -212,10 +212,11 @@ impl PieceTable {
                     }
                 }
                 (true, false) => {
-                    removals.push(Removal::Start { piece_idx, byte_len: removal_end - piece_start })
+                    removals
+                        .push(Removal::Start { piece_idx, byte_len: removal_end - piece_start });
                 }
                 _ if remove_slice => {
-                    removals.push(Removal::Slice { piece_idx, piece_offset: offset - piece_start })
+                    removals.push(Removal::Slice { piece_idx, piece_offset: offset - piece_start });
                 }
                 _ => {}
             }

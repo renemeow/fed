@@ -24,7 +24,7 @@ pub struct GrepKeyInput {
 }
 
 impl GrepKeyInput {
-    pub fn new(keymap: Keymap<Cmd>) -> Self { Self { keymap, pending_keys: Vec::new() } }
+    pub const fn new(keymap: Keymap<Cmd>) -> Self { Self { keymap, pending_keys: Vec::new() } }
 
     fn exec(s: &State, cmd: Cmd) -> Option<Vec<FCmd>> {
         let view = s.p.grep.view;

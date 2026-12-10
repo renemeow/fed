@@ -67,9 +67,9 @@ pub enum FCmd {
     TreeSitter(TreeSitterCmd),
 }
 
-/// FEvent's are deferred and may only update component owned state. They should
-/// NOT do initialization. The FEvent targets may be destroyed before the event
-/// has been delivered.
+/// `FEvent`'s are deferred and may only update component owned state. They
+/// should NOT do initialization. The `FEvent` targets may be destroyed before
+/// the event has been delivered.
 #[allow(unused)]
 pub enum FEvent {
     Doc(DocStoreTypes::Event),
@@ -234,7 +234,7 @@ impl Fed {
                 move_anchor: true,
             }));
 
-            Self::apply_modes(&tx, doc, view, cli);
+            Self::apply_modes(&tx, doc, view, &cli);
         } else {
             let _ = tx.send(FCmd::Dir(DirCmd::Init));
 
@@ -244,7 +244,7 @@ impl Fed {
                     path,
                     rcallback: Box::new(move |res| {
                         Box::pin(
-                            async move { Self::stage2(&callback_tx, view, doc, window, cli, res) },
+                            async move { Self::stage2(&callback_tx, view, doc, window, &cli, res) },
                         )
                     }),
                 }));
@@ -252,14 +252,14 @@ impl Fed {
                 return;
             }
 
-            Self::apply_modes(&tx, doc, view, cli);
+            Self::apply_modes(&tx, doc, view, &cli);
         }
 
         let _ = tx.send(FCmd::Action(ActionCmd::SetActiveWindow { window: Some(window) }));
     }
 
     fn stage2(
-        tx: &UnboundedSender<FCmd>, view: ViewId, doc: DocId, window: WindowId, cli: Cli,
+        tx: &UnboundedSender<FCmd>, view: ViewId, doc: DocId, window: WindowId, cli: &Cli,
         res: Result<String, String>,
     ) {
         match res {
@@ -285,7 +285,7 @@ impl Fed {
         let _ = tx.send(FCmd::Action(ActionCmd::SetActiveWindow { window: Some(window) }));
     }
 
-    fn apply_modes(tx: &UnboundedSender<FCmd>, doc: DocId, view: ViewId, cli: Cli) {
+    fn apply_modes(tx: &UnboundedSender<FCmd>, doc: DocId, view: ViewId, cli: &Cli) {
         if let Some(mode) = &cli.doc_mode {
             let mode = match mode.to_lowercase().as_str() {
                 "read" => DocStoreTypes::Mode::Read,

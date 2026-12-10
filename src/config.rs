@@ -5,6 +5,7 @@ mod settings;
 mod theme;
 
 use std::env;
+use std::path::Path;
 use std::path::PathBuf;
 
 pub use keybind::KeybindConfig;
@@ -54,10 +55,8 @@ pub fn load() -> Result<Config, String> {
 }
 
 fn load_base_config(
-    root: &PathBuf,
+    root: &Path,
 ) -> Result<(Option<String>, Settings<DocSettings>, Settings<ViewSettings>), String> {
-    let path = &root.join("config.toml");
-
     // Temporary helper struct for deserialization.
     #[derive(Default, Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -68,6 +67,9 @@ fn load_base_config(
         #[serde(default)]
         view: ViewSettingsPatch,
     }
+
+    let path = &root.join("config.toml");
+
     let ConfigFile { theme, doc, view } =
         file::read_optional(path, |s| toml::from_str(s).map_err(|err| err.to_string()))?
             .unwrap_or_default();

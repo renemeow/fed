@@ -32,7 +32,8 @@ impl Layer for SearchLayer {
             }
 
             let idx = search.matches.partition_point(|m| {
-                m.end < mapping.byte_start || m.end == mapping.byte_start && m.start != m.end
+                let nonempty = m.start != m.end;
+                m.end < mapping.byte_start || (m.end == mapping.byte_start && nonempty)
             });
             if search.matches.get(idx).is_some_and(|m| m.start < mapping.byte_end) {
                 for cell in &mut row[start..end] {

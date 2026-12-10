@@ -103,6 +103,6 @@ impl GrepScan {
             return Err("Search cancelled".to_string());
         }
 
-        Ok(GrepScan { root, files, errors })
+        Ok(Self { root, files, errors })
     }
 }

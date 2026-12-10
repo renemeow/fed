@@ -29,6 +29,7 @@ use crate::types::Pos;
 use crate::types::Rect;
 use crate::types::Theme;
 use crate::types::ThemeCatalog;
+use crate::types::render::ModeLineConfig;
 use crate::types::render::Renderer;
 use crate::types::render::WindowId;
 use crate::types::render::Workspace;
@@ -284,7 +285,7 @@ impl State {
             ..ViewSettings::default()
         };
         vse.layout = ViewStoreTypes::Layout::default();
-        vse.mode_line_config = Default::default();
+        vse.mode_line_config = ModeLineConfig::default();
 
         // If the view mode changes, it can cause changes depending on the doc
         // mode.

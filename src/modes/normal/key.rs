@@ -36,7 +36,7 @@ pub struct NormalKeyInput {
 }
 
 impl NormalKeyInput {
-    pub fn new(keymap: Keymap<Cmd>) -> Self {
+    pub const fn new(keymap: Keymap<Cmd>) -> Self {
         Self { keymap, pending_keys: Vec::new(), replace: false, last_view: None }
     }
 

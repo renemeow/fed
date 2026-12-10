@@ -19,7 +19,7 @@ pub struct GrepDocument {
 
 impl GrepDocument {
     pub fn new(files: &[GrepFile], root: &Path) -> Self {
-        let mut doc = GrepDocument {
+        let mut doc = Self {
             text: String::new(),
             rows: Vec::new(),
             matches: Vec::new(),
@@ -60,7 +60,9 @@ impl GrepDocument {
                 text.push_str(&file.text[cursor..m.start]);
 
                 let start = text.len();
-                text.push_str(m.replacement.as_deref().unwrap_or(&file.text[m.start..m.end]));
+                text.push_str(
+                    m.replacement.as_deref().unwrap_or_else(|| &file.text[m.start..m.end]),
+                );
                 ranges.push((start, text.len()));
                 cursor = m.end;
             }

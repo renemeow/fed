@@ -90,7 +90,7 @@ impl TreeSitterProtocol {
                 );
             }
             Err(err) => {
-                util::mp::message(s, format!("Tree-sitter error: {err}"), Duration::from_secs(3))
+                util::mp::message(s, format!("Tree-sitter error: {err}"), Duration::from_secs(3));
             }
         }
     }

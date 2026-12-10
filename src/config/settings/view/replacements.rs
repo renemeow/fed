@@ -15,7 +15,7 @@ pub(super) struct ReplacementsPatch {
 }
 
 impl ReplacementsPatch {
-    pub(super) fn apply(self, base: &mut Replacements) {
+    pub(super) const fn apply(self, base: &mut Replacements) {
         if let Some(Glyph(space)) = self.space {
             base.space = Some(space);
         }

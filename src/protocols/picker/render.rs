@@ -53,12 +53,12 @@ impl Renderer for PickerRenderer {
             self.list.render(s, &mut list, s.p.picker.list_view);
         }
 
-        self.render_border(s, viewport);
+        Self::render_border(s, viewport);
     }
 }
 
 impl PickerRenderer {
-    fn render_border(&self, s: &State, viewport: &mut Viewport) {
+    fn render_border(s: &State, viewport: &mut Viewport) {
         let width = viewport.width();
         let height = viewport.height();
         let face = s.theme.default;

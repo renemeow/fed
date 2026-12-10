@@ -3,6 +3,7 @@ use crate::state::DocId;
 use crate::state::ViewId;
 use crate::state::ViewStoreTypes::SearchMatch;
 
+#[derive(Clone)]
 pub enum SearchCmd {
     Search {
         view: ViewId,

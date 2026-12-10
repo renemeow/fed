@@ -27,7 +27,7 @@ pub struct ManageKeyInput {
 }
 
 impl ManageKeyInput {
-    pub fn new(keymap: Keymap<Cmd>) -> Self {
+    pub const fn new(keymap: Keymap<Cmd>) -> Self {
         Self { keymap, pending_keys: Vec::new(), last_view: None }
     }
 

@@ -30,7 +30,7 @@ impl GrepFile {
             })
             .collect::<Result<_, _>>()
             .map_err(|err| format!("{}: {err}", path.display()))?;
-        Ok(GrepFile { path, doc: None, modified: false, undo: 0, redo: None, text, matches })
+        Ok(Self { path, doc: None, modified: false, undo: 0, redo: None, text, matches })
     }
 
     pub fn doc(&self, dses: &DocStore) -> Option<DocId> {

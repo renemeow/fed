@@ -10,7 +10,7 @@ pub(in crate::config) struct DocSettingsPatch {
 }
 
 impl DocSettingsPatch {
-    pub(in crate::config) fn apply(self, mut base: DocSettings) -> DocSettings {
+    pub(in crate::config) const fn apply(self, mut base: DocSettings) -> DocSettings {
         if let Some(indentation) = self.indentation {
             base.indentation = indentation;
         }

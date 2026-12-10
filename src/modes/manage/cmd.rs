@@ -4,7 +4,7 @@ use crate::modes::common;
 use crate::types::CommandSynopsis;
 use crate::types::Motion;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cmd {
     Move(Motion),
     Yank(Motion),

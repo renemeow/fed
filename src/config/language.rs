@@ -49,9 +49,9 @@ pub(super) fn load(
 
             if let Some(prev) = ext_paths.insert(ext.clone(), path.clone()) {
                 return Err(format!(
-                    "{}: {}",
+                    "{}: extension \"{ext}\" is already declared in {}",
                     path.display(),
-                    format!("extension \"{ext}\" is already declared in {}", prev.display()),
+                    prev.display(),
                 ));
             }
 

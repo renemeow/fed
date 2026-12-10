@@ -26,7 +26,7 @@ pub struct InsertKeyInput {
 }
 
 impl InsertKeyInput {
-    pub fn new(keymap: Keymap<Cmd>) -> Self {
+    pub const fn new(keymap: Keymap<Cmd>) -> Self {
         Self { keymap, pending_keys: Vec::new(), whitespace: false, last_view: None }
     }
 

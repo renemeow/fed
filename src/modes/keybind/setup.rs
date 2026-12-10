@@ -1,3 +1,5 @@
+use std::fmt::Write;
+
 use unicode_width::UnicodeWidthStr;
 
 pub use crate::modes::read::setup::dmode;
@@ -22,10 +24,10 @@ pub fn setup(s: &mut State) {
             text.push('\n');
         }
 
-        text.push_str(&format!("[{}]\n", keymap.mode));
+        let _ = writeln!(text, "[{}]", keymap.mode);
         for KeymapHelpBinding { sequence, command, synopsis } in &keymap.bindings {
             let padding = " ".repeat(max_key_width - sequence.width() + 1);
-            text.push_str(&format!("  {sequence}{padding}{command}"));
+            let _ = write!(text, "  {sequence}{padding}{command}");
 
             if !synopsis.is_empty() {
                 text.push_str("  ");

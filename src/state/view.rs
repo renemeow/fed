@@ -64,7 +64,7 @@ pub struct ViewStoreEntry {
 impl ViewStoreEntry {
     pub fn mode(&self) -> types::Mode { *self.modes.last().unwrap() }
 
-    pub fn replacements(&self) -> &types::Replacements {
+    pub const fn replacements(&self) -> &types::Replacements {
         if self.layout.hide_replacements {
             &types::Replacements::NONE
         } else {

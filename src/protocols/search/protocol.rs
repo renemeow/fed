@@ -116,16 +116,13 @@ impl SearchProtocol {
             let text = s.doc_store.get(&request.doc).unwrap().doc.data.slice(..);
             let tx = s.async_fcmd_tx.clone();
             tokio::task::spawn_blocking(move || {
-                let regex = match Regex::new(&query) {
-                    Ok(regex) => regex,
-                    Err(_) => {
-                        let _ = tx.send(FCmd::Search(SearchCmd::Failed {
-                            request,
-                            message: "Invalid regex".to_string(),
-                        }));
+                let Ok(regex) = Regex::new(&query) else {
+                    let _ = tx.send(FCmd::Search(SearchCmd::Failed {
+                        request,
+                        message: "Invalid regex".to_string(),
+                    }));
 
-                        return;
-                    }
+                    return;
                 };
 
                 let matches = regex
@@ -339,15 +336,12 @@ impl SearchProtocol {
         let data = s.doc_store.get(&request.doc).unwrap().doc.data.slice(..);
         let tx = s.async_fcmd_tx.clone();
         tokio::task::spawn_blocking(move || {
-            let regex = match Regex::new(&query) {
-                Ok(regex) => regex,
-                Err(_) => {
-                    let _ = tx.send(FCmd::Search(SearchCmd::Failed {
-                        request,
-                        message: "Invalid regex".to_string(),
-                    }));
-                    return;
-                }
+            let Ok(regex) = Regex::new(&query) else {
+                let _ = tx.send(FCmd::Search(SearchCmd::Failed {
+                    request,
+                    message: "Invalid regex".to_string(),
+                }));
+                return;
             };
 
             // Expand every match once.

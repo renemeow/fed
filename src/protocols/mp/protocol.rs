@@ -132,7 +132,7 @@ impl MpProtocol {
             }
 
             let target = if forward { prev_idx + 1 } else { prev_idx.saturating_sub(1) };
-            let entry = history.get(target).cloned().unwrap_or_else(|| String::new());
+            let entry = history.get(target).cloned().unwrap_or_else(String::new);
 
             (target.min(history.len()), entry)
         };

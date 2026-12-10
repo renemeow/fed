@@ -92,7 +92,7 @@ impl ModeLineWidget {
                     ViewStoreTypes::Mode::Visual | ViewStoreTypes::Mode::VisualLine => {
                         s.theme.selection
                     }
-                    _ => s.theme.mode_line,
+                    ViewStoreTypes::Mode::Normal => s.theme.mode_line,
                 };
                 mode_face.merge(*face);
 

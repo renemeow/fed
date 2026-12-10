@@ -2,7 +2,6 @@ use crate::state::DocStoreTypes;
 use crate::state::State;
 use crate::state::ViewId;
 use crate::state::ViewStoreTypes;
-use crate::state::ViewStoreTypes::TabWidth;
 use crate::types::Face;
 use crate::types::render::ModeLineConfig;
 use crate::types::render::ModeLineWidget;
@@ -19,13 +18,8 @@ pub fn setup(s: &mut State) {
 
 pub fn vmode(s: &mut State, view: ViewId) {
     let vse = s.view_store.get_mut(&view).unwrap();
-    vse.layout = ViewStoreTypes::Layout {
-        tab_width: TabWidth::default(),
-        gutter: true,
-        mode_line: 1,
-        replacements: ViewStoreTypes::Replacements::none(),
-        rulers: Vec::new(),
-    };
+    vse.layout =
+        ViewStoreTypes::Layout { hide_gutter: false, mode_line: 1, hide_replacements: true };
     vse.mode_line_config = ModeLineConfig {
         left: vec![
             ModeLineWidget::Focused { face: Face::default() },

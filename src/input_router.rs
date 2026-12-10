@@ -1,5 +1,6 @@
 use crossterm::event::Event;
 
+use crate::config::KeybindConfig;
 use crate::fed::FCmd;
 use crate::modes::dir;
 use crate::modes::dir::DirKeyInput;
@@ -55,18 +56,36 @@ pub struct InputRouter {
 }
 
 impl InputRouter {
-    pub fn new() -> Result<Self, String> {
+    pub fn new(mut keybinds: KeybindConfig) -> Result<Self, String> {
         let mut key_handlers: Vec<Box<dyn KeyInputHandler>> = vec![
-            Box::new(MpKeyInput::new(mp::keymap::default_bindings().finalize("mp")?)),
-            Box::new(PickerKeyInput::new(picker::keymap::default_bindings().finalize("picker")?)),
-            Box::new(SearchKeyInput::new(search::keymap::default_bindings().finalize("search")?)),
-            Box::new(VisualKeyInput::new(visual::keymap::default_bindings().finalize("visual")?)),
-            Box::new(GrepKeyInput::new(grep::keymap::default_bindings().finalize("grep")?)),
-            Box::new(ReadKeyInput::new(read::keymap::default_bindings().finalize("read")?)),
-            Box::new(ManageKeyInput::new(manage::keymap::default_bindings().finalize("manage")?)),
-            Box::new(DirKeyInput::new(dir::keymap::default_bindings().finalize("dir")?)),
-            Box::new(InsertKeyInput::new(insert::keymap::default_bindings().finalize("insert")?)),
-            Box::new(NormalKeyInput::new(normal::keymap::default_bindings().finalize("normal")?)),
+            Box::new(MpKeyInput::new(keybinds.build_keymap("mp", mp::keymap::default_bindings())?)),
+            Box::new(PickerKeyInput::new(
+                keybinds.build_keymap("picker", picker::keymap::default_bindings())?,
+            )),
+            Box::new(SearchKeyInput::new(
+                keybinds.build_keymap("search", search::keymap::default_bindings())?,
+            )),
+            Box::new(VisualKeyInput::new(
+                keybinds.build_keymap("visual", visual::keymap::default_bindings())?,
+            )),
+            Box::new(GrepKeyInput::new(
+                keybinds.build_keymap("grep", grep::keymap::default_bindings())?,
+            )),
+            Box::new(ReadKeyInput::new(
+                keybinds.build_keymap("read", read::keymap::default_bindings())?,
+            )),
+            Box::new(ManageKeyInput::new(
+                keybinds.build_keymap("manage", manage::keymap::default_bindings())?,
+            )),
+            Box::new(DirKeyInput::new(
+                keybinds.build_keymap("dir", dir::keymap::default_bindings())?,
+            )),
+            Box::new(InsertKeyInput::new(
+                keybinds.build_keymap("insert", insert::keymap::default_bindings())?,
+            )),
+            Box::new(NormalKeyInput::new(
+                keybinds.build_keymap("normal", normal::keymap::default_bindings())?,
+            )),
         ];
 
         let mut mouse_handlers: Vec<Box<dyn MouseInputHandler>> = vec![

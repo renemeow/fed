@@ -35,11 +35,15 @@ use crate::protocols::view::ViewCmd;
 use crate::protocols::view::ViewProtocol;
 use crate::state::DocId;
 use crate::state::DocStoreTypes;
+use crate::state::DocStoreTypes::DocSettings;
+use crate::state::Settings;
 use crate::state::State;
 use crate::state::ViewId;
 use crate::state::ViewStoreTypes;
+use crate::state::ViewStoreTypes::ViewSettings;
 use crate::types::Pos;
 use crate::types::RectSplit;
+use crate::types::Theme;
 use crate::types::ThemeCatalog;
 use crate::types::render::Screen;
 use crate::types::render::WindowId;
@@ -89,18 +93,21 @@ pub struct Fed {
 impl Fed {
     pub fn new(
         width: usize, height: usize, path: Option<PathBuf>, input_rx: UnboundedReceiver<Event>,
-        shutdown_tx: UnboundedSender<()>, themes: ThemeCatalog, input_router: InputRouter,
+        shutdown_tx: UnboundedSender<()>, themes: ThemeCatalog, theme: Theme,
+        docs: Settings<DocSettings>, views: Settings<ViewSettings>, input_router: InputRouter,
     ) -> (Self, UnboundedSender<FCmd>, DocId) {
         let (fevent_tx, fevent_rx) = unbounded_channel();
         let (async_fcmd_tx, async_fcmd_rx) = unbounded_channel();
 
         let screen = Screen::new(width, height);
         let mut s = State::new(
-            width,
-            height,
+            (width, height),
             fevent_tx,
             async_fcmd_tx.clone(),
             themes,
+            theme,
+            docs,
+            views,
             input_router.keymap_help(),
         );
 

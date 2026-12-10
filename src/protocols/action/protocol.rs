@@ -85,7 +85,7 @@ impl ActionProtocol {
 
             ActionCmd::ToggleIndentation { doc } => Self::toggle_indentation(s, doc),
 
-            ActionCmd::SetDocPath { doc, path } => Self::set_doc_path(s, doc, path),
+            ActionCmd::SetDocPath { doc, path } => s.set_doc_path(doc, path),
 
             ActionCmd::SetDocMode { doc, mode } => Self::set_doc_mode(s, doc, mode),
             ActionCmd::PushViewMode { view, mode } => Self::push_view_mode(s, view, mode),
@@ -367,7 +367,7 @@ impl ActionProtocol {
         let message = match res {
             Ok(()) => {
                 if let Some(curr_rev) = curr_rev {
-                    Self::set_doc_path(s, doc, Some(path.clone()));
+                    s.set_doc_path(doc, Some(path.clone()));
 
                     if curr_rev == rev {
                         Self::saved(s, doc);
@@ -508,7 +508,7 @@ impl ActionProtocol {
 
     pub fn insert_newline(s: &mut State, view: ViewId, above: bool) {
         let doc = s.index.view_to_doc(view).unwrap();
-        let indentation = s.doc_store[&doc].indentation;
+        let indentation = s.doc_store[&doc].settings.indentation;
 
         Self::execute_transaction(s, view, |data, cursors, tab_width| {
             cursors
@@ -545,7 +545,7 @@ impl ActionProtocol {
 
     pub fn insert_tab(s: &mut State, view: ViewId) {
         let doc = s.index.view_to_doc(view).unwrap();
-        let indentation = s.doc_store[&doc].indentation;
+        let indentation = s.doc_store[&doc].settings.indentation;
 
         Self::execute_transaction(s, view, |data, cursors, tab_width| {
             cursors
@@ -598,24 +598,16 @@ impl ActionProtocol {
             return;
         }
 
-        dse.indentation = match dse.indentation {
+        dse.settings.indentation = match dse.settings.indentation {
             DocStoreTypes::Indentation::Tabs => DocStoreTypes::Indentation::Spaces,
             DocStoreTypes::Indentation::Spaces => DocStoreTypes::Indentation::Tabs,
         };
-        let message = match dse.indentation {
+        let message = match dse.settings.indentation {
             DocStoreTypes::Indentation::Tabs => "Indentation using tabs".to_string(),
             DocStoreTypes::Indentation::Spaces => "Indentation using spaces".to_string(),
         };
 
         util::mp::message(s, message, Duration::from_secs(3));
-    }
-
-    pub fn set_doc_path(s: &mut State, doc: DocId, path: Option<PathBuf>) {
-        let dse = s.doc_store.get_mut(&doc).unwrap();
-        dse.doc.path.clone_from(&path);
-        dse.doc.io_request += 1;
-
-        let _ = s.fevent_tx.send(FEvent::Doc(DocStoreTypes::Event::PathChanged { doc, path }));
     }
 
     pub fn set_doc_mode(s: &mut State, doc: DocId, mode: DocStoreTypes::Mode) {
@@ -776,7 +768,7 @@ impl ActionProtocol {
 
         assert!(!dse.read_only);
 
-        let tab_width = vse.layout.tab_width;
+        let tab_width = vse.settings.tab_width;
 
         let mut edits = edits(&mut dse.doc.data, &vse.cursors.list, tab_width);
         edits.sort_by_key(|e| std::cmp::Reverse(e.offset));

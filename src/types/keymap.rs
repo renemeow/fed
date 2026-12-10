@@ -1,10 +1,21 @@
 use std::collections::HashMap;
-use std::fmt::Debug;
+use std::collections::hash_map;
 use std::fmt::Display;
 
 use crossterm::event::KeyCode;
 use crossterm::event::KeyEvent;
 use crossterm::event::KeyModifiers;
+
+use crate::util;
+
+const MODIFIERS: [(KeyModifiers, &str); 6] = [
+    (KeyModifiers::CONTROL, "C"),
+    (KeyModifiers::ALT, "A"),
+    (KeyModifiers::SHIFT, "S"),
+    (KeyModifiers::SUPER, "Super"),
+    (KeyModifiers::HYPER, "Hyper"),
+    (KeyModifiers::META, "Meta"),
+];
 
 pub enum ParseResult<Command: Clone> {
     Exact(Command),
@@ -20,6 +31,123 @@ pub struct KeyChord {
 
 impl KeyChord {
     pub const fn new(code: KeyCode, modifiers: KeyModifiers) -> Self { Self { code, modifiers } }
+
+    pub fn parse_token(token: &str) -> Result<Self, String> {
+        if let Some(ch) = util::text::is_next_printable(token) {
+            return Ok(Self::new(KeyCode::Char(ch), KeyModifiers::NONE).normalize());
+        }
+
+        let body = token
+            .strip_prefix('<')
+            .and_then(|body| body.strip_suffix('>'))
+            .ok_or_else(|| format!("invalid token \"{token}\""))?;
+        let (flags, key) = Self::split_chord(body);
+
+        let modifiers = match flags {
+            Some(flags) => Self::parse_modifiers(flags, token)?,
+            None => KeyModifiers::NONE,
+        };
+        let code = Self::parse_key_code(key)
+            .ok_or_else(|| format!("unknown key \"{key}\" in \"{token}\""))?;
+
+        Ok(Self::new(code, modifiers).normalize())
+    }
+
+    fn normalize(mut self) -> Self {
+        if self.code == KeyCode::BackTab
+            || matches!(self.code, KeyCode::Char(ch) if ch.is_uppercase())
+        {
+            self.modifiers.insert(KeyModifiers::SHIFT);
+        }
+
+        if self.modifiers.contains(KeyModifiers::SHIFT) {
+            self.code = match self.code {
+                KeyCode::Tab => KeyCode::BackTab,
+                KeyCode::Char(ch)
+                    if ch.is_ascii_lowercase()
+                        && !self.modifiers.contains(KeyModifiers::CONTROL) =>
+                {
+                    KeyCode::Char(ch.to_ascii_uppercase())
+                }
+                code => code,
+            };
+        }
+
+        self
+    }
+
+    fn split_chord(body: &str) -> (Option<&str>, &str) {
+        if body == "-" {
+            (None, body)
+        } else if let Some(flags) = body.strip_suffix("--") {
+            (Some(flags), "-")
+        } else if let Some((flags, key)) = body.rsplit_once('-') {
+            (Some(flags), key)
+        } else {
+            (None, body)
+        }
+    }
+
+    fn parse_modifiers(flags: &str, token: &str) -> Result<KeyModifiers, String> {
+        let mut modifiers = KeyModifiers::NONE;
+        for flag in flags.split('-') {
+            let modifier = MODIFIERS
+                .iter()
+                .find_map(|&(modifier, name)| (name == flag).then_some(modifier))
+                .ok_or_else(|| format!("unknown modifier \"{flag}\" in \"{token}\""))?;
+            if modifiers.contains(modifier) {
+                return Err(format!("duplicate modifier \"{flag}\" in \"{token}\""));
+            }
+            modifiers.insert(modifier);
+        }
+
+        Ok(modifiers)
+    }
+
+    fn parse_key_code(key: &str) -> Option<KeyCode> {
+        if let Some(ch) = util::text::is_next_printable(key) {
+            return Some(KeyCode::Char(ch));
+        }
+        if let Some(hex) = key.strip_prefix("U+") {
+            return char::from_u32(u32::from_str_radix(hex, 16).ok()?).map(KeyCode::Char);
+        }
+
+        let code = match key {
+            "Space" => KeyCode::Char(' '),
+            "Backspace" => KeyCode::Backspace,
+            "Enter" => KeyCode::Enter,
+            "Left" => KeyCode::Left,
+            "Right" => KeyCode::Right,
+            "Up" => KeyCode::Up,
+            "Down" => KeyCode::Down,
+            "Home" => KeyCode::Home,
+            "End" => KeyCode::End,
+            "PageUp" => KeyCode::PageUp,
+            "PageDown" => KeyCode::PageDown,
+            "Tab" => KeyCode::Tab,
+            "BackTab" => KeyCode::BackTab,
+            "Delete" => KeyCode::Delete,
+            "Insert" => KeyCode::Insert,
+            "Esc" => KeyCode::Esc,
+            "Null" => KeyCode::Null,
+            "CapsLock" => KeyCode::CapsLock,
+            "ScrollLock" => KeyCode::ScrollLock,
+            "NumLock" => KeyCode::NumLock,
+            "PrintScreen" => KeyCode::PrintScreen,
+            "Pause" => KeyCode::Pause,
+            "Menu" => KeyCode::Menu,
+            "KeypadBegin" => KeyCode::KeypadBegin,
+            _ => {
+                let number: u8 = key.strip_prefix('F')?.parse().ok()?;
+                if number == 0 {
+                    return None;
+                }
+                KeyCode::F(number)
+            }
+        };
+
+        Some(code)
+    }
 }
 
 impl From<&KeyEvent> for KeyChord {
@@ -47,14 +175,7 @@ impl Display for KeyChord {
         }
 
         f.write_str("<")?;
-        for (modifier, name) in [
-            (KeyModifiers::CONTROL, "C"),
-            (KeyModifiers::ALT, "A"),
-            (KeyModifiers::SHIFT, "S"),
-            (KeyModifiers::SUPER, "Super"),
-            (KeyModifiers::HYPER, "Hyper"),
-            (KeyModifiers::META, "Meta"),
-        ] {
+        for (modifier, name) in MODIFIERS {
             if modifiers.contains(modifier) {
                 write!(f, "{name}-")?;
             }
@@ -88,24 +209,29 @@ pub struct KeymapBuilder<Command> {
     bindings: Vec<(Command, Vec<Vec<KeyChord>>)>,
 }
 
-impl<Command: Clone + Debug + Eq> KeymapBuilder<Command> {
+impl<Command: Clone + Display + Eq> KeymapBuilder<Command> {
     pub const fn new() -> Self { Self { bindings: Vec::new() } }
 
     pub fn bind_default(&mut self, chords: &[KeyChord], cmd: Command) {
         if let Some((_, sequences)) = self.bindings.iter_mut().find(|(curr, _)| *curr == cmd) {
             sequences.push(chords.to_vec());
         } else {
-            self.bind(cmd, vec![chords.to_vec()]);
+            self.bindings.push((cmd, vec![chords.to_vec()]));
         }
     }
 
-    /// An empty list unbinds the command.
-    pub fn bind(&mut self, cmd: Command, sequences: Vec<Vec<KeyChord>>) {
-        if let Some((_, curr)) = self.bindings.iter_mut().find(|(curr, _)| *curr == cmd) {
-            *curr = sequences;
-        } else {
-            self.bindings.push((cmd, sequences));
+    pub fn bind(&mut self, label: &str, sequences: Vec<Vec<KeyChord>>) -> Result<(), String> {
+        let mut matches = self.bindings.iter_mut().filter(|(cmd, _)| cmd.to_string() == label);
+
+        let Some((_, current)) = matches.next() else {
+            return Err(format!("unknown command \"{label}\""));
+        };
+        if matches.next().is_some() {
+            return Err(format!("ambiguous command \"{label}\""));
         }
+        *current = sequences;
+
+        Ok(())
     }
 
     pub fn finalize(self, mode: &str) -> Result<Keymap<Command>, String> {
@@ -128,7 +254,7 @@ impl<Command: Clone + Debug + Eq> KeymapBuilder<Command> {
         root: &mut HashMap<KeyChord, KeyNode<Command>>, sequence: &[KeyChord], cmd: &Command,
     ) -> Result<(), String> {
         let Some((last, prefix)) = sequence.split_last() else {
-            return Err(format!("empty key sequence for {cmd:?}"));
+            return Err(format!("empty key sequence for {cmd}"));
         };
 
         let mut curr = root;
@@ -137,34 +263,35 @@ impl<Command: Clone + Debug + Eq> KeymapBuilder<Command> {
                 KeyNode::Prefix(children) => curr = children,
                 KeyNode::Leaf(existing) => {
                     let short = {
-                        let sequence: &[KeyChord] = &sequence[..=idx];
-                        sequence.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ")
+                        sequence[..=idx]
+                            .iter()
+                            .map(ToString::to_string)
+                            .collect::<Vec<_>>()
+                            .join(" ")
                     };
                     let long =
                         sequence.iter().map(ToString::to_string).collect::<Vec<_>>().join(" ");
 
                     return Err(format!(
-                        "{short:?} ({existing:?}) is a prefix of {long:?} ({cmd:?})"
+                        "\"{short}\" ({existing}) is a prefix of \"{long}\" ({cmd})"
                     ));
                 }
             }
         }
 
         match curr.entry(*last) {
-            std::collections::hash_map::Entry::Vacant(entry) => {
+            hash_map::Entry::Vacant(entry) => {
                 entry.insert(KeyNode::Leaf(cmd.clone()));
+                Ok(())
             }
-            std::collections::hash_map::Entry::Occupied(entry) => {
-                if let KeyNode::Leaf(existing) = entry.get() {
-                    return Err(format!(
-                        "duplicate binding {:?} for {existing:?} ({cmd:?})",
-                        sequence.iter().map(ToString::to_string).collect::<Vec<_>>().join(" "),
-                    ));
-                }
-            }
+            hash_map::Entry::Occupied(entry) => match entry.get() {
+                KeyNode::Leaf(existing) => Err(format!(
+                    "duplicate binding \"{}\" for {existing} ({cmd})",
+                    sequence.iter().map(ToString::to_string).collect::<Vec<_>>().join(" "),
+                )),
+                KeyNode::Prefix(_) => unreachable!("key sequences are inserted shortest first"),
+            },
         }
-
-        Ok(())
     }
 }
 
@@ -174,24 +301,18 @@ pub struct Keymap<Command: Clone> {
 
 impl<Command: Clone> Keymap<Command> {
     pub fn parse(&self, chords: &[KeyChord]) -> ParseResult<Command> {
-        let mut curr = &self.root;
-        let mut target = None;
+        let Some((last, prefix)) = chords.split_last() else { return ParseResult::Invalid };
 
-        for (idx, key_chord) in chords.iter().enumerate() {
-            if let Some(node) = curr.get(key_chord) {
-                if idx == chords.len() - 1 {
-                    target = Some(node);
-                } else if let KeyNode::Prefix(next_map) = node {
-                    curr = next_map;
-                } else {
-                    return ParseResult::Invalid;
-                }
-            } else {
+        let mut curr = &self.root;
+        for chord in prefix {
+            let Some(KeyNode::Prefix(children)) = curr.get(chord) else {
                 return ParseResult::Invalid;
-            }
+            };
+
+            curr = children;
         }
 
-        match target {
+        match curr.get(last) {
             Some(KeyNode::Leaf(cmd)) => ParseResult::Exact(cmd.clone()),
             Some(KeyNode::Prefix(_)) => ParseResult::Prefix,
             None => ParseResult::Invalid,
@@ -199,20 +320,20 @@ impl<Command: Clone> Keymap<Command> {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct KeymapHelpBinding {
     pub sequence: String,
     pub command: String,
     pub synopsis: &'static str,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct KeymapHelp {
     pub mode: &'static str,
     pub bindings: Vec<KeymapHelpBinding>,
 }
 
-impl<Command: Clone + Debug + CommandSynopsis> Keymap<Command> {
+impl<Command: Clone + Display + CommandSynopsis> Keymap<Command> {
     pub fn help(&self, mode: &'static str) -> KeymapHelp {
         let mut bindings = Vec::new();
 
@@ -239,7 +360,7 @@ impl<Command: Clone + Debug + CommandSynopsis> Keymap<Command> {
             match node {
                 KeyNode::Leaf(command) => bindings.push(KeymapHelpBinding {
                     sequence,
-                    command: format!("{command:?}"),
+                    command: command.to_string(),
                     synopsis: command.synopsis(),
                 }),
                 KeyNode::Prefix(children) => Self::collect_bindings(children, &sequence, bindings),

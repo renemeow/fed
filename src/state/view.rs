@@ -3,8 +3,12 @@ mod decorations;
 mod event;
 mod layout;
 mod mode;
+mod mode_line;
+mod replacements;
 mod scroll;
 mod search;
+mod settings;
+mod tab_width;
 mod view_cache;
 
 pub mod types {
@@ -13,13 +17,15 @@ pub mod types {
     pub use crate::state::view::decorations::Decorations;
     pub use crate::state::view::event::Event;
     pub use crate::state::view::layout::Layout;
-    pub use crate::state::view::layout::Replacements;
-    pub use crate::state::view::layout::TabWidth;
     pub use crate::state::view::layout::ViewLayout;
     pub use crate::state::view::mode::Mode;
+    pub use crate::state::view::mode_line::ModeLineSettings;
+    pub use crate::state::view::replacements::Replacements;
     pub use crate::state::view::scroll::Scroll;
     pub use crate::state::view::search::SearchMatch;
     pub use crate::state::view::search::SearchState;
+    pub use crate::state::view::settings::ViewSettings;
+    pub use crate::state::view::tab_width::TabWidth;
     pub use crate::state::view::view_cache::ViewCache;
 }
 
@@ -42,6 +48,8 @@ pub struct ViewStoreEntry {
 
     pub view_cache: types::ViewCache,
 
+    pub settings: types::ViewSettings,
+
     pub raw: bool,
     pub layout: types::Layout,
     pub mode_line_config: ModeLineConfig,
@@ -56,8 +64,22 @@ pub struct ViewStoreEntry {
 impl ViewStoreEntry {
     pub fn mode(&self) -> types::Mode { *self.modes.last().unwrap() }
 
+    pub fn replacements(&self) -> &types::Replacements {
+        if self.layout.hide_replacements {
+            &types::Replacements::NONE
+        } else {
+            &self.settings.replacements
+        }
+    }
+
     pub fn layout(&self, line_count: usize) -> types::ViewLayout {
-        let gutter_width = self.layout.gutter_width(line_count).min(self.rect.width);
+        let gutter_width = if self.settings.gutter && !self.layout.hide_gutter && !self.raw {
+            // Minimum 3 digits wide plus two for padding.
+            ((line_count.checked_ilog10().unwrap_or(0) as usize + 1).max(3) + 2)
+                .min(self.rect.width)
+        } else {
+            0
+        };
         let mode_line_height = self.layout.mode_line.min(self.rect.height);
         let content_height = self.rect.height.saturating_sub(mode_line_height);
 
@@ -83,6 +105,7 @@ impl Default for ViewStoreEntry {
             rect: Rect::default(),
             modes: vec![ViewStoreTypes::Mode::Normal],
             view_cache: ViewStoreTypes::ViewCache::default(),
+            settings: types::ViewSettings::default(),
             raw: false,
             layout: ViewStoreTypes::Layout::default(),
             mode_line_config: ModeLineConfig::default(),

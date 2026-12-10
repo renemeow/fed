@@ -27,9 +27,12 @@ pub fn render_gutter(
 pub fn render_mode_line(s: &State, viewport: &mut Viewport, view: ViewId) {
     let (vse, dse) = State::vse_and_dse(&s.view_store, &s.doc_store, &s.index, view).unwrap();
 
+    let defaults = &vse.mode_line_config;
+    let settings = &vse.settings.mode_line;
+
     // Force left padding.
     let mut left = Vec::new();
-    for widget in &vse.mode_line_config.left {
+    for widget in settings.left.as_deref().unwrap_or(&defaults.left) {
         let rendered = widget.render(s, view, vse, dse);
         if rendered.0.is_empty() {
             continue;
@@ -43,7 +46,7 @@ pub fn render_mode_line(s: &State, viewport: &mut Viewport, view: ViewId) {
     left.pop();
 
     let mut right = Vec::new();
-    for widget in &vse.mode_line_config.right {
+    for widget in settings.right.as_deref().unwrap_or(&defaults.right) {
         let rendered = widget.render(s, view, vse, dse);
         if rendered.0.is_empty() {
             continue;

@@ -1,8 +1,8 @@
 use unicode_segmentation::UnicodeSegmentation;
-use unicode_width::UnicodeWidthChar;
 use unicode_width::UnicodeWidthStr;
 
-use crate::state::ViewStoreTypes;
+use crate::state::ViewStoreTypes::Replacements;
+use crate::state::ViewStoreTypes::TabWidth;
 use crate::types::Decoration;
 use crate::types::Face;
 use crate::types::Span;
@@ -35,7 +35,7 @@ impl Layout {
     /// are being created.
     pub fn new(
         line: &str, mut offset: usize, end: usize, decs: &[Span<Decoration>],
-        layout: &ViewStoreTypes::Layout, theme: Option<&Theme>,
+        replacements: &Replacements, tab_width: TabWidth, theme: Option<&Theme>,
     ) -> Self {
         let capacity = line.len().min(end);
         let mut result = Self {
@@ -106,14 +106,9 @@ impl Layout {
                 }
             } else {
                 let width = match ch {
-                    "\t" => *layout.tab_width - (visual_x % *layout.tab_width),
-                    "\n" => {
-                        layout.replacements.newline.map_or(0, |ch| ch.width().unwrap_or_default())
-                    }
-                    "\r" => layout
-                        .replacements
-                        .carriage_return
-                        .map_or(0, |ch| ch.width().unwrap_or_default()),
+                    "\t" => *tab_width - (visual_x % *tab_width),
+                    "\n" => usize::from(replacements.newline.is_some()),
+                    "\r" => usize::from(replacements.carriage_return.is_some()),
                     _ => ch.width(),
                 };
 
@@ -128,7 +123,15 @@ impl Layout {
                     && visual_x < end
                     && width > 0
                 {
-                    self::emit(&mut result.cells, ch, width, end - visual_x, face, layout, theme);
+                    self::emit(
+                        &mut result.cells,
+                        ch,
+                        width,
+                        end - visual_x,
+                        face,
+                        replacements,
+                        theme,
+                    );
                 }
 
                 visual_x += width;
@@ -189,23 +192,23 @@ fn inject(
 
 fn emit(
     cells: &mut Vec<Cell>, ch: &str, width: usize, available_width: usize, mut face: Face,
-    layout: &ViewStoreTypes::Layout, theme: &Theme,
+    replacements: &Replacements, theme: &Theme,
 ) {
     let replacement = match ch {
-        "\t" => layout.replacements.tab.map(|(start, fill)| (start, Some(fill))),
-        "\n" => layout.replacements.newline.map(|ch| (ch, None)),
-        "\r" => layout.replacements.carriage_return.map(|ch| (ch, None)),
-        " " => layout.replacements.space.map(|ch| (ch, None)),
+        "\t" => replacements.tab.map(|(start, fill)| (start, Some(fill))),
+        "\n" => replacements.newline.map(|ch| (ch, None)),
+        "\r" => replacements.carriage_return.map(|ch| (ch, None)),
+        " " => replacements.space.map(|ch| (ch, None)),
         _ => None,
     };
 
     if let Some((start, fill)) = replacement {
         face.merge(if ch == "\r" { theme.error_whitespace } else { theme.whitespace });
 
-        cells.push(Cell::new(start.to_string(), start.width().unwrap_or_default(), face));
+        cells.push(Cell::new(start.to_string(), 1, face));
         if let Some(fill) = fill {
             for _ in 1..width.min(available_width) {
-                cells.push(Cell::new(fill.to_string(), fill.width().unwrap_or_default(), face));
+                cells.push(Cell::new(fill.to_string(), 1, face));
             }
         }
     } else if ch == "\t" {

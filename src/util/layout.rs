@@ -14,6 +14,14 @@ pub fn vom(
     dse.decs.range(start, end, &mut decs);
     vse.decs.range(start, end, &mut decs);
 
-    let result = render::Layout::new(&line, start, usize::MAX, &decs, &vse.layout, None);
+    let result = render::Layout::new(
+        &line,
+        start,
+        usize::MAX,
+        &decs,
+        vse.replacements(),
+        vse.settings.tab_width,
+        None,
+    );
     (result.voms, result.next_byte_offset)
 }

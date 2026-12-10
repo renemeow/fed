@@ -1,3 +1,7 @@
+use serde::Deserialize;
+use serde::Deserializer;
+use serde::de;
+
 use crate::state::DocStoreEntry;
 use crate::state::DocStoreTypes;
 use crate::state::State;
@@ -7,16 +11,54 @@ use crate::state::ViewStoreTypes;
 use crate::types::Face;
 use crate::util;
 
+#[derive(Clone, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ModeLineWidget {
-    Focused { face: Face },
-    DocMode { face: Face },
-    ViewMode { face: Face },
-    ReadWrite { face: Face },
-    FilePath { face: Face },
-    CursorPos { face: Face },
-    SearchMatches { face: Face },
-    Text { text: String, face: Face },
+    Focused {
+        #[serde(default)]
+        face: Face,
+    },
+    DocMode {
+        #[serde(default)]
+        face: Face,
+    },
+    ViewMode {
+        #[serde(default)]
+        face: Face,
+    },
+    ReadWrite {
+        #[serde(default)]
+        face: Face,
+    },
+    FilePath {
+        #[serde(default)]
+        face: Face,
+    },
+    CursorPos {
+        #[serde(default)]
+        face: Face,
+    },
+    SearchMatches {
+        #[serde(default)]
+        face: Face,
+    },
+    Text {
+        #[serde(deserialize_with = "parse_text")]
+        text: String,
+        #[serde(default)]
+        face: Face,
+    },
+    #[serde(skip)]
     Custom(fn(&State, &ViewStoreEntry, &DocStoreEntry) -> (String, Face)),
+}
+
+fn parse_text<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    let text = String::deserialize(deserializer)?;
+    if text.chars().any(char::is_control) {
+        return Err(de::Error::custom("mode line text must not contain control characters"));
+    }
+
+    Ok(text)
 }
 
 impl ModeLineWidget {

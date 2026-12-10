@@ -22,10 +22,10 @@ pub fn setup(s: &mut State) {
             text.push('\n');
         }
 
-        text.push_str(&format!("[{}]\n", keymap.mode.to_uppercase()));
+        text.push_str(&format!("[{}]\n", keymap.mode));
         for KeymapHelpBinding { sequence, command, synopsis } in &keymap.bindings {
             let padding = " ".repeat(max_key_width - sequence.width() + 1);
-            text.push_str(&format!("  {sequence}{padding}Cmd::{command}"));
+            text.push_str(&format!("  {sequence}{padding}{command}"));
 
             if !synopsis.is_empty() {
                 text.push_str("  ");

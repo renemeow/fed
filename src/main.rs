@@ -2,6 +2,7 @@
 #![feature(option_into_flat_iter)]
 
 mod cli;
+mod config;
 mod decorators;
 mod fed;
 mod input_router;
@@ -41,14 +42,11 @@ use crossterm::terminal::LeaveAlternateScreen;
 use crossterm::terminal::disable_raw_mode;
 use crossterm::terminal::enable_raw_mode;
 use futures::StreamExt;
-use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::mpsc::unbounded_channel;
 
 use crate::cli::Cli;
 use crate::fed::Fed;
-use crate::input_router::InputRouter;
-use crate::types::ThemeCatalog;
 
 async fn input(tx: UnboundedSender<Event>) -> std::io::Result<()> {
     let mut reader = EventStream::new();
@@ -60,18 +58,6 @@ async fn input(tx: UnboundedSender<Event>) -> std::io::Result<()> {
     }
 
     Ok(())
-}
-
-fn setup(
-    cli: Cli, input_rx: UnboundedReceiver<Event>, shutdown_tx: UnboundedSender<()>, width: usize,
-    height: usize, themes: ThemeCatalog, input_router: InputRouter,
-) -> Fed {
-    let (fed, async_fcmd_tx, doc) =
-        Fed::new(width, height, cli.path.clone(), input_rx, shutdown_tx, themes, input_router);
-
-    tokio::spawn(async move { Fed::stage1(async_fcmd_tx, doc, cli).await });
-
-    fed
 }
 
 #[tokio::main]
@@ -106,14 +92,10 @@ async fn main() -> std::io::Result<()> {
         std::env::set_current_dir(path)?;
     }
 
-    // TODO: parse config.
-    let themes = ThemeCatalog::default();
-
-    // TODO: parse config.
-    let input_router = match InputRouter::new() {
-        Ok(router) => router,
-        Err(err) => {
-            eprintln!("{err}");
+    let (themes, theme, doc_settings, view_settings, input_router) = match config::load() {
+        Ok(config) => config,
+        Err(error) => {
+            eprintln!("{error}");
             std::process::exit(1);
         }
     };
@@ -151,8 +133,19 @@ async fn main() -> std::io::Result<()> {
     let (shutdown_tx, mut shutdown_rx) = unbounded_channel();
 
     let (width, height) = crossterm::terminal::size()?;
-    let mut fed =
-        setup(cli, input_rx, shutdown_tx, width as usize, height as usize, themes, input_router);
+    let (mut fed, async_fcmd_tx, doc) = Fed::new(
+        width as usize,
+        height as usize,
+        cli.path.clone(),
+        input_rx,
+        shutdown_tx,
+        themes,
+        theme,
+        doc_settings,
+        view_settings,
+        input_router,
+    );
+    tokio::spawn(async move { Fed::stage1(async_fcmd_tx, doc, cli).await });
 
     tokio::select! {
         _ = input(input_tx) => {}

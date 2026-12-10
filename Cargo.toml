@@ -1,6 +1,6 @@
 [package]
 name = "fed"
-version = "3.28.0"
+version = "4.0.0-rc1"
 edition = "2024"
 
 [lints.clippy]
@@ -35,3 +35,5 @@ tree-sitter-highlight = "0.27.2"
 tree-sitter-zig = "1.1.2"
 tree-sitter-rust = "0.24.2"
 tree-sitter-c = "0.24.2"
+toml = "0.9"
+serde = { version = "1", features = ["derive"] }

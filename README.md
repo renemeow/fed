@@ -1,8 +1,8 @@
 # fed
 
 `fed` is an extendable terminal text editor. It is the spiritual successor to
-[Cini](https://github.com/ComicalCache/Cini) (which itself is the spiritual successor to
-[Mini](https://github.com/ComicalCache/Mini)).
+[Cini](https://github.com/renemeow/Cini) (which itself is the spiritual successor to
+[Mini](https://github.com/renemeow/Mini)).
 
 > The project targets UNIX-like systems and WILL NOT compile for Windows. Even if it would,
 > throughout the project a UNIX-like environment is assumed (e.g. no CRLF line endings in files) and 
@@ -15,6 +15,14 @@ native multi cursor support and edit history. It supports selections, search & r
 search & replace in the current `pwd`, a file browser, and fuzzy file finder. Additionally it
 supports window splits and theming. All of its features and corresponding keybinds can be explored
 in the keybind browser using `alt+h`.
+
+## Configuration
+
+User configuration for `fed` lives in `$XDG_CONFIG_HOME/fed/` (or `$HOME/.config/fed/`).
+Check out [CONFIG.md](defaults/CONFIG.md) for more information. The directory contains `fed`'s
+entire default config as reference.
+
+> The config is optional as `fed` ships with defaults built into the binary.
 
 ## Building and development
 
@@ -29,4 +37,4 @@ behaviour can be changed in `Cargo.toml` and `.cargo/config.toml`, if desired.
 
 `src/piece_table` is a fully featured implementation of a
 [piece table](https://en.wikipedia.org/wiki/Piece_table) including a commit based undo/redo tree. It
-is fully self-contained and can simply be extracted if so desired.
+is fully self-contained and can simply be extracted if desired.

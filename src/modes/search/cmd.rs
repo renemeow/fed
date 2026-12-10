@@ -1,3 +1,6 @@
+use std::fmt;
+
+use crate::modes::common;
 use crate::types::CommandSynopsis;
 use crate::types::Motion;
 use crate::types::RectSplit;
@@ -35,6 +38,10 @@ pub enum Cmd {
     EnterGrepModeInDir,
     Quit,
     Escape,
+}
+
+impl fmt::Display for Cmd {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { common::fmt_cmd(self, f) }
 }
 
 impl CommandSynopsis for Cmd {

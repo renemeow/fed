@@ -1,0 +1,65 @@
+# Themes can define the make-up of fed. The filename is its ID used in e.g. config.toml.
+# The IDs "dark" and "light" are built in and must not be used.
+
+# Defines this themes metadata. This table is mandatory.
+[metadata]
+# The visible name in the editor.
+# Possible values: non-empty strings.
+name = "Light (example)"
+# Which themes defaults to inherit.
+# Possible values: "dark", "light".
+inherits = "light"
+
+# This table defines the faces used by the editor. A missing face inherits from the base theme.
+# A supplied face replaces the entire face. Omitted fields are unset, and {} unsets all fields.
+#
+# Possible values: table with "#RRGGBB" string colors
+                       fg, bg, and uc (underline color),
+#                  boolean attributes
+                       bold, italic, underline, squiggly, strikethrough, reverse.
+[theme]
+# The base face for editor text and background.
+default = { fg = "#383a42", bg = "#fafafa" }
+# The face of an inactive cursor.
+cursor = { fg = "#fafafa", bg = "#383a42" }
+# The face of the active cursor.
+active_cursor = { fg = "#fafafa", bg = "#a85b00" }
+# The face of the line-number gutter.
+gutter = { fg = "#6f7278", bg = "#f0f0f0" }
+# The base face for the mode line.
+mode_line = { fg = "#383a42", bg = "#e6e7e9" }
+# The face of vertical rulers.
+ruler = { bg = "#e1e2e4" }
+# The face of whitespace replacement glyphs.
+whitespace = { fg = "#d0d2d6" }
+# The face of trailing whitespace and carriage return markers.
+error_whitespace = { fg = "#fafafa", bg = "#ca1243" }
+# The base face for the minibuffer.
+mp = { fg = "#383a42", bg = "#e6e7e9" }
+# The face of selected text.
+selection = { fg = "#fafafa", bg = "#3068d6" }
+# The face of search matches.
+search_match = { fg = "#383a42", bg = "#f2d99c" }
+# The face of directory browser headers.
+dir_header = { bold = true }
+
+# This table defines faces for syntax highlighting. The supported capture names are listed below.
+#
+# Possible values: see [theme].
+[syntax]
+comment = { fg = "#a0a1a7" }
+constant = { fg = "#986801" }
+function = { fg = "#4078f2" }
+keyword = { fg = "#a626a4" }
+number = { fg = "#986801" }
+operator = { fg = "#0184bc" }
+punctuation = { fg = "#383a42" }
+string = { fg = "#50a14f" }
+type = { fg = "#c18401" }
+variable = { fg = "#e45649" }
+# Quoted dotted capture names for TOML to treat them as a single key.
+"variable.member" = { fg = "#e45649" }
+module = { fg = "#c18401" }
+label = { fg = "#c18401" }
+character = { fg = "#50a14f" }
+boolean = { fg = "#986801" }

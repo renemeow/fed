@@ -119,7 +119,7 @@ fn edits(
             rows.push(Row { start, text, matches, prefix: String::new(), consumed: 0 });
         }
 
-        edits.extend(block_edits(&mut rows, vse.layout.tab_width));
+        edits.extend(block_edits(&mut rows, vse.settings.tab_width));
     }
 
     edits.sort_by_key(|&(offset, _, _)| offset);

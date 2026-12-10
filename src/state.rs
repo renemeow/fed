@@ -1,5 +1,6 @@
 mod doc;
 mod index;
+mod settings;
 mod view;
 
 use std::path::PathBuf;
@@ -8,6 +9,7 @@ pub use doc::DocId;
 pub use doc::DocStore;
 pub use doc::DocStoreEntry;
 pub use doc::types as DocStoreTypes;
+pub use settings::Settings;
 use tokio::sync::mpsc::UnboundedSender;
 pub use view::ViewId;
 pub use view::ViewStore;
@@ -19,6 +21,8 @@ use crate::fed::FEvent;
 use crate::modes;
 use crate::piece_table::PieceTable;
 use crate::protocols::pstate::PState;
+use crate::state::DocStoreTypes::DocSettings;
+use crate::state::ViewStoreTypes::ViewSettings;
 use crate::state::index::Index;
 use crate::types::KeymapHelp;
 use crate::types::Pos;
@@ -43,8 +47,11 @@ pub struct State {
     pub doc_store: DocStore,
     pub view_store: ViewStore,
 
-    pub theme: Theme,
     pub themes: ThemeCatalog,
+    pub theme: Theme,
+    pub doc_settings: Settings<DocSettings>,
+    pub view_settings: Settings<ViewSettings>,
+
     pub keymap_help: Vec<KeymapHelp>,
 
     pub fevent_tx: UnboundedSender<FEvent>,
@@ -53,10 +60,11 @@ pub struct State {
 
 impl State {
     pub fn new(
-        width: usize, height: usize, fevent_tx: UnboundedSender<FEvent>,
-        async_fcmd_tx: UnboundedSender<FCmd>, themes: ThemeCatalog, keymap_help: Vec<KeymapHelp>,
+        (width, height): (usize, usize), fevent_tx: UnboundedSender<FEvent>,
+        async_fcmd_tx: UnboundedSender<FCmd>, themes: ThemeCatalog, theme: Theme,
+        doc_settings: Settings<DocSettings>, view_settings: Settings<ViewSettings>,
+        keymap_help: Vec<KeymapHelp>,
     ) -> Self {
-        let theme = themes.get(ThemeCatalog::DEFAULT_ID).unwrap().clone();
         let mut s = Self {
             next_doc_id: 1,
             next_view_id: 1,
@@ -65,8 +73,10 @@ impl State {
             workspace: Workspace::new(Rect::new(Pos::default(), width, height)),
             doc_store: DocStore::default(),
             view_store: ViewStore::default(),
-            theme,
             themes,
+            theme,
+            doc_settings,
+            view_settings,
             keymap_help,
             fevent_tx,
             async_fcmd_tx,
@@ -99,6 +109,7 @@ impl State {
         }
 
         let entry = DocStoreEntry {
+            settings: *self.doc_settings.ext(path.as_deref()),
             doc: DocStoreTypes::Doc::new(path, PieceTable::from("")),
             ..Default::default()
         };
@@ -228,6 +239,25 @@ impl State {
         let _ = self.fevent_tx.send(FEvent::ThemeChanged);
     }
 
+    pub fn set_doc_path(&mut self, doc: DocId, path: Option<PathBuf>) {
+        let dse = self.doc_store.get_mut(&doc).unwrap();
+        dse.settings = *self.doc_settings.ext(path.as_deref());
+
+        dse.doc.path.clone_from(&path);
+        dse.doc.io_request += 1;
+
+        if matches!(dse.mode, DocStoreTypes::Mode::Text | DocStoreTypes::Mode::Read)
+            && let Some(views) = self.index.doc_to_views(doc)
+        {
+            let settings = self.view_settings.ext(path.as_deref());
+            for view in views {
+                self.view_store.get_mut(view).unwrap().settings.clone_from(settings);
+            }
+        }
+
+        let _ = self.fevent_tx.send(FEvent::Doc(DocStoreTypes::Event::PathChanged { doc, path }));
+    }
+
     pub fn dmode(&mut self, doc: DocId) {
         match self.doc_store.get(&doc).unwrap().mode {
             DocStoreTypes::Mode::Read => modes::read::setup::dmode(self, doc),
@@ -249,13 +279,17 @@ impl State {
     pub fn vmode(&mut self, view: ViewId) {
         let doc = self.index.view_to_doc(view).unwrap();
         let vse = self.view_store.get_mut(&view).unwrap();
+        vse.settings = ViewSettings {
+            mode_line: self.view_settings.base.mode_line.clone(),
+            ..ViewSettings::default()
+        };
         vse.layout = ViewStoreTypes::Layout::default();
         vse.mode_line_config = Default::default();
 
         // If the view mode changes, it can cause changes depending on the doc
         // mode.
         match self.doc_store.get(&doc).unwrap().mode {
-            DocStoreTypes::Mode::Text => {}
+            DocStoreTypes::Mode::Text => modes::normal::setup::vmode(self, view),
             DocStoreTypes::Mode::Read => modes::read::setup::vmode(self, view),
             DocStoreTypes::Mode::Keybind => modes::keybind::setup::vmode(self, view),
             DocStoreTypes::Mode::Dir => modes::dir::setup::vmode(self, view),
@@ -276,7 +310,6 @@ impl State {
 
         let vse = self.view_store.get_mut(&view).unwrap();
         if vse.raw {
-            vse.layout.gutter = false;
             vse.layout.mode_line = 0;
         }
     }

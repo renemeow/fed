@@ -205,7 +205,7 @@ impl DirProtocol {
             .collect();
 
         for (doc, path) in paths {
-            ActionProtocol::set_doc_path(s, doc, Some(path));
+            s.set_doc_path(doc, Some(path));
         }
 
         if let Some(pwd) = renamed_path(&s.p.dir.pwd) {

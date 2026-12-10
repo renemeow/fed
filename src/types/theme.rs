@@ -50,7 +50,7 @@ impl ThemeCatalog {
                 entry.insert((name, theme));
                 Ok(())
             }
-            Entry::Occupied(entry) => Err(format!("duplicate ID {:?}", entry.key())),
+            Entry::Occupied(entry) => Err(format!("duplicate ID \"{}\"", entry.key())),
         }
     }
 

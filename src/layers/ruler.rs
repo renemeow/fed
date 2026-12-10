@@ -13,12 +13,12 @@ impl Layer for RulerLayer {
         &self, s: &State, row: &mut [Cell], _: usize, scroll: ViewStoreTypes::Scroll,
         _: &[VisualOffsetMapping], vse: &ViewStoreEntry, _: &DocStoreEntry,
     ) {
-        if vse.layout.rulers.is_empty() {
+        if vse.settings.rulers.is_empty() {
             return;
         }
 
         for (x, cell) in row.iter_mut().enumerate() {
-            if vse.layout.rulers.contains(&(scroll.x + x)) {
+            if vse.settings.rulers.contains(&(scroll.x + x)) {
                 cell.face.merge(s.theme.ruler);
             }
         }

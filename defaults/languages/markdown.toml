@@ -1,0 +1,12 @@
+# This file overrides global settings for Markdown files. Omitted settings inherit from config.toml.
+# Changing a document's path reapplies the matching settings and resets manual indentation toggles.
+
+# This table defines which files these settings apply to. This table is mandatory.
+[files]
+# The final filename extensions, matched case-sensitively.
+# Possible values: a list of non-empty alphanumeric strings without a leading dot.
+exts = ["md", "markdown"]
+
+# This table contains view configuration. See config.toml.
+[view]
+tab_width = 2

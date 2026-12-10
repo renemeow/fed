@@ -1,3 +1,5 @@
+use core::fmt;
+use std::fmt::Debug;
 use std::time::Duration;
 
 use crossterm::event::KeyModifiers;
@@ -33,6 +35,34 @@ use crate::types::Pos;
 use crate::types::RectSplit;
 use crate::types::render::WindowId;
 use crate::util;
+
+pub fn fmt_cmd(command: &impl Debug, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    let name = format!("{command:?}");
+
+    // Tab inputs are a special case.
+    if name == r#"Input("\t")"# {
+        return f.write_str("input_tab");
+    }
+
+    let mut label = String::with_capacity(name.len());
+    for part in name.split(|ch: char| !ch.is_ascii_alphanumeric()).filter(|s| !s.is_empty()) {
+        if !label.is_empty() {
+            label.push('_');
+        }
+
+        let mut prev_is_lower = false;
+        for ch in part.chars() {
+            if ch.is_ascii_uppercase() && prev_is_lower {
+                label.push('_');
+            }
+
+            label.push(ch.to_ascii_lowercase());
+            prev_is_lower = ch.is_ascii_lowercase() || ch.is_ascii_digit();
+        }
+    }
+
+    f.write_str(&label)
+}
 
 pub fn mouse(s: &State, window: WindowId, view: ViewId, event: MouseEvent) -> Vec<FCmd> {
     match event.kind {
@@ -275,7 +305,7 @@ pub fn indentation(
     lines.sort_unstable();
     lines.dedup();
 
-    let width = *s.view_store[&view].layout.tab_width;
+    let width = *s.view_store[&view].settings.tab_width;
 
     let mut cmds = Vec::new();
     if dedent {
@@ -301,7 +331,7 @@ pub fn indentation(
             }
         }
     } else {
-        let text = match dse.indentation {
+        let text = match dse.settings.indentation {
             DocStoreTypes::Indentation::Tabs => "\t".to_string(),
             DocStoreTypes::Indentation::Spaces => " ".repeat(width),
         };

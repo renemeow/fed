@@ -70,7 +70,7 @@ impl KeybindProtocol {
 
             spans.push(Span {
                 start,
-                end: start + keymap.mode.to_uppercase().len() + 2,
+                end: start + keymap.mode.len() + 2,
                 data: Decoration::Style { face: heading },
             });
 
@@ -80,7 +80,7 @@ impl KeybindProtocol {
                 let start = dse.doc.data.line_start_offset(y) + 2;
                 let sequence_end = start + binding.sequence.len();
                 let command_start = sequence_end + key_width - binding.sequence.width() + 1;
-                let command_end = command_start + "Cmd::".len() + binding.command.len();
+                let command_end = command_start + binding.command.len();
 
                 spans.push(Span {
                     start,

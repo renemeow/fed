@@ -1,6 +1,9 @@
+use serde::Deserialize;
+
 use crate::types::Rgb;
 
-#[derive(Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Default, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Face {
     pub fg: Option<Rgb>,
     pub bg: Option<Rgb>,

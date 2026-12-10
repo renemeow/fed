@@ -40,8 +40,15 @@ impl ViewRenderer {
                 break;
             }
 
-            let render::Layout { cells, voms, next_byte_offset } =
-                render::Layout::new(line, offset, end, &decs, &vse.layout, Some(&s.theme));
+            let render::Layout { cells, voms, next_byte_offset } = render::Layout::new(
+                line,
+                offset,
+                end,
+                &decs,
+                vse.replacements(),
+                vse.settings.tab_width,
+                Some(&s.theme),
+            );
             offset = next_byte_offset;
 
             let mut row = vec![Cell::default(); width];

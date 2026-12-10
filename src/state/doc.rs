@@ -3,6 +3,7 @@ mod doc;
 mod event;
 mod indentation;
 mod mode;
+mod settings;
 
 pub mod types {
     pub use crate::state::doc::decorations::DecorationId;
@@ -11,6 +12,7 @@ pub mod types {
     pub use crate::state::doc::event::Event;
     pub use crate::state::doc::indentation::Indentation;
     pub use crate::state::doc::mode::Mode;
+    pub use crate::state::doc::settings::DocSettings;
 }
 
 use std::collections::HashMap;
@@ -25,7 +27,8 @@ pub type DocStore = HashMap<DocId, DocStoreEntry>;
 pub struct DocStoreEntry {
     pub doc: types::Doc,
     pub mode: types::Mode,
-    pub indentation: types::Indentation,
+
+    pub settings: types::DocSettings,
 
     pub read_only: bool,
     pub max_cursors: Option<usize>,

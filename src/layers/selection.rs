@@ -25,7 +25,7 @@ impl Layer for SelectionLayer {
             }
 
             let mut end = dse.doc.data.line_end_offset(y);
-            if y + 1 < dse.doc.data.line_count() && vse.layout.replacements.newline.is_none() {
+            if y + 1 < dse.doc.data.line_count() && vse.replacements().newline.is_none() {
                 end -= 1;
             }
 

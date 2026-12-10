@@ -1,7 +1,6 @@
 use crate::state::DocStoreTypes;
 use crate::state::State;
 use crate::state::ViewId;
-use crate::state::ViewStoreTypes::TabWidth;
 use crate::state::ViewStoreTypes::{self};
 
 pub fn setup(s: &mut State) {
@@ -17,11 +16,6 @@ pub fn setup(s: &mut State) {
 
 pub fn vmode(s: &mut State, view: ViewId) {
     let vse = s.view_store.get_mut(&view).unwrap();
-    vse.layout = ViewStoreTypes::Layout {
-        tab_width: TabWidth::default(),
-        gutter: false,
-        mode_line: 0,
-        replacements: ViewStoreTypes::Replacements::none(),
-        rulers: Vec::new(),
-    };
+    vse.layout =
+        ViewStoreTypes::Layout { hide_gutter: true, mode_line: 0, hide_replacements: true };
 }

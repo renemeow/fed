@@ -1,0 +1,12 @@
+# This file overrides global settings for Zig files. Omitted settings inherit from config.toml.
+# Changing a document's path reapplies the matching settings and resets manual indentation toggles.
+
+# This table defines which files these settings apply to. This table is mandatory.
+[files]
+# The final filename extensions, matched case-sensitively.
+# Possible values: a list of non-empty alphanumeric strings without a leading dot.
+exts = ["zig"]
+
+# This table contains document configuration and is shared for all views. See config.toml.
+[doc]
+indentation = "spaces"

@@ -1,0 +1,58 @@
+# This file is the general config for fed to set global defaults.
+
+# The default theme.
+# Possible values: "light", "dark", or any of the user defined themes in `themes/`.
+#                  The name of a user defined theme is the filename.
+theme = "dark"
+
+# This table contains document configuration and is shared for all views.
+[doc]
+# The indentation type.
+# Possible values: "tabs", "spaces".
+indentation = "tabs"
+
+# This table contains view configuration.
+[view]
+# Display width of a tab character.
+# Possible values: integers greater than 0.
+tab_width = 4
+# If the gutter should be shown.
+# Possible values: boolean.
+gutter = true
+# Display vertical visual rulers at the specified column. An empty list shows no rulers.
+# Possible values: list of integers.
+rulers = [100]
+
+# This table defines characters to replace certain whitespace characters for visual aid. Every
+# defined replacement glyph needs to be one terminal cell wide. This is validated at startup.
+#
+# Possible values: one terminal cell wide characters.
+[view.replacements]
+space = "·"
+# The first character is the initial character, the second is the tab_widht - 1 trailing characters.
+tab = ["›", "—"]
+newline = "¬"
+carriage_return = "␍"
+
+# The built-in Text mode line. This would overwrite all modes custom mode lines.
+#
+# The left side takes precedence, the right side is rendered after the left side, if sufficient
+# space is available.
+#
+# All faces are option. The text in the text kind { kind = "text", text = "example" } must contain
+# no control characters or newlines.
+#
+# Possible values: list of { kind = KIND, face = FACE }, { kind = "text", text = TEXT, face = FACE }.
+# Possible kinds: focused, doc_mode, view_mode, read_write, file_path, cursor_pos, search_matches, #                 text.
+# [view.mode_line]
+# left = [
+#     { kind = "focused" },
+#     { kind = "doc_mode" },
+#     { kind = "view_mode" },
+#     { kind = "read_write" },
+#     { kind = "file_path" },
+# ]
+# right = [
+#     { kind = "search_matches" },
+#     { kind = "cursor_pos" },
+# ]
